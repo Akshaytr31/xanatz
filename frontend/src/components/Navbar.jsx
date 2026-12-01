@@ -318,7 +318,11 @@ const Navbar = () => {
   const fetchConversations = async () => {
     if (!localStorage.getItem("access")) return;
     try {
-      const res = await api.get("messages/conversations/");
+      const endpoint =
+        accountMode === "company" && activeCompany?.id
+          ? `messages/conversations/?company_id=${activeCompany.id}`
+          : "messages/conversations/?mode=personal";
+      const res = await api.get(endpoint);
       setConversations(res.data);
     } catch (err) {
       if (err.response?.status !== 401) {
@@ -339,7 +343,7 @@ const Navbar = () => {
       }, 12000);
       return () => clearInterval(interval);
     }
-  }, []);
+  }, [accountMode, activeCompany?.id]);
 
   const handleMarkAllRead = async () => {
     try {
@@ -687,7 +691,7 @@ const Navbar = () => {
                           key={conv.id}
                           onClick={() => {
                             setIsMessagesOpen(false);
-                            navigate("/messages");
+                            navigate("/messages", { state: { selectedConversation: conv } });
                           }}
                           style={{
                             display: "flex",
@@ -727,8 +731,17 @@ const Navbar = () => {
                             </div>
                           )}
                           <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
-                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                              <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--color-text-primary)" }}>{conv.name}</span>
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "4px" }}>
+                              <div style={{ display: "flex", alignItems: "center", gap: "4px", minWidth: 0 }}>
+                                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--color-text-primary)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                  {conv.name}
+                                </span>
+                                {conv.is_rfp_chat && (
+                                  <span style={{ background: "rgba(139,92,246,0.2)", color: "#c4b5fd", border: "1px solid rgba(139,92,246,0.4)", borderRadius: "4px", fontSize: "8px", padding: "0 4px", fontWeight: "bold", flexShrink: 0 }}>
+                                    RFP
+                                  </span>
+                                )}
+                              </div>
                               {conv.unread_count > 0 && (
                                 <span
                                   style={{

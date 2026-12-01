@@ -312,6 +312,12 @@ const MessagesPage = () => {
 
   useEffect(() => {
     const checkInitialChatSelection = async () => {
+      if (location.state && location.state.selectedConversation) {
+        hasHandledInitialRef.current = true;
+        setActivePartner(location.state.selectedConversation);
+        navigate(location.pathname, { replace: true, state: {} });
+        return;
+      }
       let partner = null;
       if (location.state && location.state.startChatWith) {
         partner = location.state.startChatWith;

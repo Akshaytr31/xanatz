@@ -1405,43 +1405,70 @@ class MessageViewSet(viewsets.ModelViewSet):
             return Response(conversations_data)
 
         # Personal conversations (Default or mode=personal)
-        sent_recipients = Message.objects.filter(sender=user, sender_company__isnull=True).values_list('recipient', flat=True)
-        received_senders = Message.objects.filter(recipient=user).values_list('sender', flat=True)
+        # 1. Personal RFP conversations (User inquiring as individual with an RFP company)
+        personal_rfp_msgs = Message.objects.filter(
+            rfp__isnull=False
+        ).filter(
+            (Q(sender=user) & Q(sender_company__isnull=True)) |
+            Q(recipient=user)
+        ).exclude(
+            company_id__in=company_ids
+        ).exclude(
+            sender_company_id__in=company_ids
+        ).distinct()
+
+        rfp_comp_pairs = set()
+        for m in personal_rfp_msgs.select_related('rfp', 'company', 'sender_company'):
+            target_comp_id = m.sender_company_id if m.sender_company_id else m.company_id
+            if m.rfp_id and target_comp_id:
+                rfp_comp_pairs.add((m.rfp_id, target_comp_id))
+
+        for r_id, c_id in rfp_comp_pairs:
+            try:
+                r_obj = RFP.objects.get(id=r_id)
+                c_obj = Company.objects.get(id=c_id)
+                t_msgs = personal_rfp_msgs.filter(rfp_id=r_id).filter(
+                    Q(company_id=c_id) | Q(sender_company_id=c_id)
+                )
+                last_t_msg = t_msgs.order_by('-created_at').first()
+                unread_cnt = t_msgs.filter(is_read=False).exclude(sender=user).count()
+                logo_url = request.build_absolute_uri(c_obj.logo.url) if c_obj.logo else None
+
+                conversations_data.append({
+                    'id': f"rfp_{r_obj.id}_comp_{c_obj.id}",
+                    'is_rfp_chat': True,
+                    'is_company_channel': False,
+                    'rfp_id': r_obj.id,
+                    'rfp_title': r_obj.title,
+                    'company_id': c_obj.id,
+                    'company_name': c_obj.name,
+                    'name': c_obj.name,
+                    'email': f"RFP: {r_obj.title}",
+                    'profile_picture': logo_url,
+                    'last_message': last_t_msg.content if last_t_msg else "",
+                    'last_message_time': last_t_msg.created_at if last_t_msg else r_obj.created_at,
+                    'unread_count': unread_cnt
+                })
+            except (RFP.DoesNotExist, Company.DoesNotExist):
+                pass
+
+        # 2. Non-RFP direct 1-on-1 user conversations
+        sent_recipients = Message.objects.filter(
+            sender=user, sender_company__isnull=True, rfp__isnull=True, company__isnull=True
+        ).values_list('recipient', flat=True)
+        received_senders = Message.objects.filter(
+            recipient=user, sender_company__isnull=True, rfp__isnull=True, company__isnull=True
+        ).values_list('sender', flat=True)
 
         partner_ids = set(list(sent_recipients) + list(received_senders))
         partner_ids.discard(None)
         partner_ids.discard(user.id)
 
-        # Also add companies the user messaged in their individual capacity
-        individual_company_ids = Message.objects.filter(sender=user, sender_company__isnull=True).exclude(company__isnull=True).values_list('company_id', flat=True).distinct()
-        for c_id in individual_company_ids:
-            if c_id not in company_ids:
-                try:
-                    c_obj = Company.objects.get(id=c_id)
-                    c_msgs = Message.objects.filter(
-                        (Q(sender=user, company=c_obj, sender_company__isnull=True) | Q(recipient=user, sender_company=c_obj))
-                    )
-                    last_c_msg = c_msgs.order_by('-created_at').first()
-                    unread_c_cnt = c_msgs.filter(is_read=False).exclude(sender=user).count()
-                    logo_url = request.build_absolute_uri(c_obj.logo.url) if c_obj.logo else None
-                    conversations_data.append({
-                        'id': f"direct_comp_{c_obj.id}",
-                        'is_company_channel': False,
-                        'company_id': c_obj.id,
-                        'email': f"Inquiries with {c_obj.name}",
-                        'name': c_obj.name,
-                        'company_name': c_obj.name,
-                        'profile_picture': logo_url,
-                        'last_message': last_c_msg.content if last_c_msg else "",
-                        'last_message_time': last_c_msg.created_at if last_c_msg else c_obj.created_at,
-                        'unread_count': unread_c_cnt
-                    })
-                except Company.DoesNotExist:
-                    pass
-
         partners = User.objects.filter(id__in=partner_ids)
         for partner in partners:
             last_msg = Message.objects.filter(
+                rfp__isnull=True, company__isnull=True, sender_company__isnull=True
+            ).filter(
                 (Q(sender=user) & Q(recipient=partner)) | 
                 (Q(sender=partner) & Q(recipient=user))
             ).order_by('-created_at').first()
@@ -1449,6 +1476,9 @@ class MessageViewSet(viewsets.ModelViewSet):
             unread_count = Message.objects.filter(
                 sender=partner,
                 recipient=user,
+                rfp__isnull=True,
+                company__isnull=True,
+                sender_company__isnull=True,
                 is_read=False
             ).count()
             
