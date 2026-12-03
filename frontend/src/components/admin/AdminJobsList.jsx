@@ -80,7 +80,8 @@ const AdminJobsList = () => {
         if (!String(j.job_id || "").toLowerCase().includes(idFilter.trim().toLowerCase())) return false;
       }
       if (jobTypeFilter) {
-        if ((j.job_type || "") !== jobTypeFilter) return false;
+        const normalizeType = (val) => String(val || "").toLowerCase().replace(/[\s-]+/g, "_");
+        if (normalizeType(j.job_type) !== normalizeType(jobTypeFilter)) return false;
       }
       if (categoryFilter) {
         if ((j.category || "") !== categoryFilter) return false;
