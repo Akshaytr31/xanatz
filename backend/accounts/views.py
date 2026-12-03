@@ -1106,20 +1106,37 @@ class RFPInterestViewSet(viewsets.ModelViewSet):
         
         # Check if status has changed
         if old_instance.status != new_instance.status:
+            status_msg = None
             if new_instance.status == 'accepted':
-                Notification.objects.create(
-                    recipient=new_instance.user,
-                    sender=self.request.user,
-                    message=f"Your proposal for RFP '{new_instance.rfp.title}' was accepted by {new_instance.rfp.company.name}.",
-                    target_url=f"/rfps"
-                )
+                status_msg = f"Your proposal for RFP '{new_instance.rfp.title}' was accepted by {new_instance.rfp.company.name}."
             elif new_instance.status == 'rejected':
-                Notification.objects.create(
-                    recipient=new_instance.user,
-                    sender=self.request.user,
-                    message=f"Your proposal for RFP '{new_instance.rfp.title}' was declined by {new_instance.rfp.company.name}.",
-                    target_url=f"/rfps"
-                )
+                status_msg = f"Your proposal for RFP '{new_instance.rfp.title}' was declined by {new_instance.rfp.company.name}."
+
+            if status_msg:
+                notified_users = set()
+                if new_instance.user and new_instance.user != self.request.user:
+                    Notification.objects.create(
+                        recipient=new_instance.user,
+                        sender=self.request.user,
+                        message=status_msg,
+                        target_url="/my-rfp-interests"
+                    )
+                    notified_users.add(new_instance.user.id)
+
+                if new_instance.applicant_company:
+                    comp_admins = User.objects.filter(
+                        Q(created_companies=new_instance.applicant_company) |
+                        Q(company_memberships__company=new_instance.applicant_company, company_memberships__access_role__in=['super_admin', 'admin'])
+                    ).distinct()
+                    for admin_user in comp_admins:
+                        if admin_user.id not in notified_users and admin_user != self.request.user:
+                            Notification.objects.create(
+                                recipient=admin_user,
+                                sender=self.request.user,
+                                message=f"[{new_instance.applicant_company.name}] {status_msg}",
+                                target_url="/my-rfp-interests"
+                            )
+                            notified_users.add(admin_user.id)
 
 
 class JobPostPlanViewSet(viewsets.ModelViewSet):

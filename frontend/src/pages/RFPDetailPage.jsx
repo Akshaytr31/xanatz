@@ -29,6 +29,7 @@ import {
   CheckCircle2,
   MessageSquare,
   TrendingUp,
+  AlertCircle,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
@@ -494,48 +495,84 @@ const RFPDetailPage = () => {
                             YOUR COMPANY'S RFP
                           </Button>
                         )
-                      ) : myInterests.some((i) => String(typeof i.rfp === "object" ? i.rfp?.id : i.rfp) === String(id)) ? (
-                        <Button
-                          px={6}
-                          h="40px"
-                          borderRadius="xl"
-                          fontWeight="black"
-                          fontSize="xs"
-                          letterSpacing="widest"
-                          bg="rgba(16, 185, 129, 0.15)"
-                          color="#34d399"
-                          border="1px solid rgba(16, 185, 129, 0.3)"
-                          cursor="default"
-                        >
-                          <CheckCircle2 size={15} style={{ marginRight: "6px" }} />
-                          INTEREST SUBMITTED
-                        </Button>
-                      ) : (
-                        <Button
-                          onClick={handleExpressInterestClick}
-                          px={6}
-                          h="40px"
-                          borderRadius="xl"
-                          fontWeight="black"
-                          fontSize="xs"
-                          letterSpacing="widest"
-                          color="white"
-                          style={{
-                            background: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
-                            boxShadow: `0 8px 20px rgba(16, 185, 129, 0.3)`,
-                            border: "1px solid var(--color-card-border)",
-                            transition: "all 0.3s ease",
-                            cursor: "pointer"
-                          }}
-                          _hover={{
-                            transform: "translateY(-2px)",
-                            boxShadow: `0 12px 28px rgba(16, 185, 129, 0.4)`,
-                            filter: "brightness(1.1)",
-                          }}
-                        >
-                          EXPRESS INTEREST
-                        </Button>
-                      )}
+                      ) : (() => {
+                        const existingInterest = myInterests.find(
+                          (i) => String(typeof i.rfp === "object" ? i.rfp?.id : i.rfp) === String(id)
+                        );
+                        if (existingInterest) {
+                          const isRejected = existingInterest.status === "rejected";
+                          const isAccepted = existingInterest.status === "accepted";
+                          return (
+                            <Button
+                              onClick={() => navigate("/my-rfp-interests")}
+                              px={6}
+                              h="40px"
+                              borderRadius="xl"
+                              fontWeight="black"
+                              fontSize="xs"
+                              letterSpacing="widest"
+                              bg={
+                                isRejected
+                                  ? "rgba(239, 68, 68, 0.15)"
+                                  : isAccepted
+                                  ? "rgba(16, 185, 129, 0.18)"
+                                  : "rgba(245, 158, 11, 0.15)"
+                              }
+                              color={isRejected ? "#f87171" : isAccepted ? "#34d399" : "#fbbf24"}
+                              border={
+                                isRejected
+                                  ? "1px solid rgba(239, 68, 68, 0.35)"
+                                  : isAccepted
+                                  ? "1px solid rgba(16, 185, 129, 0.35)"
+                                  : "1px solid rgba(245, 158, 11, 0.35)"
+                              }
+                            >
+                              {isRejected ? (
+                                <>
+                                  <AlertCircle size={15} style={{ marginRight: "6px" }} />
+                                  INTEREST REJECTED
+                                </>
+                              ) : isAccepted ? (
+                                <>
+                                  <CheckCircle2 size={15} style={{ marginRight: "6px" }} />
+                                  PROPOSAL ACCEPTED
+                                </>
+                              ) : (
+                                <>
+                                  <Clock size={15} style={{ marginRight: "6px" }} />
+                                  INTEREST SUBMITTED (PENDING)
+                                </>
+                              )}
+                            </Button>
+                          );
+                        }
+                        return (
+                          <Button
+                            onClick={handleExpressInterestClick}
+                            px={6}
+                            h="40px"
+                            borderRadius="xl"
+                            fontWeight="black"
+                            fontSize="xs"
+                            letterSpacing="widest"
+                            color="white"
+                            style={{
+                              background: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
+                              boxShadow: `0 8px 20px rgba(16, 185, 129, 0.3)`,
+                              border: "1px solid var(--color-card-border)",
+                              transition: "all 0.3s ease",
+                              cursor: "pointer"
+                            }}
+                            _hover={{
+                              transform: "translateY(-2px)",
+                              boxShadow: `0 12px 28px rgba(16, 185, 129, 0.4)`,
+                              filter: "brightness(1.1)",
+                            }}
+                          >
+                            EXPRESS INTEREST
+                          </Button>
+                        );
+                      })()}
 
                       <Button
                         onClick={handleShare}
@@ -858,44 +895,112 @@ const RFPDetailPage = () => {
                           YOUR COMPANY'S RFP
                         </Button>
                       )
-                    ) : myInterests.some((i) => String(typeof i.rfp === "object" ? i.rfp?.id : i.rfp) === String(id)) ? (
-                      <Button
-                        w="full"
-                        h="42px"
-                        borderRadius="xl"
-                        fontWeight="black"
-                        fontSize="xs"
-                        letterSpacing="widest"
-                        bg="rgba(16, 185, 129, 0.15)"
-                        color="#34d399"
-                        border="1px solid rgba(16, 185, 129, 0.3)"
-                        cursor="default"
-                      >
-                        <CheckCircle2 size={15} style={{ marginRight: "6px" }} />
-                        INTEREST SUBMITTED
-                      </Button>
-                    ) : (
-                      <Button
-                        onClick={handleExpressInterestClick}
-                        w="full"
-                        h="42px"
-                        borderRadius="xl"
-                        fontWeight="black"
-                        fontSize="xs"
-                        letterSpacing="widest"
-                        color="white"
-                        style={{
-                          background: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
-                          boxShadow: "0 4px 15px rgba(16, 185, 129, 0.25)",
-                        }}
-                        _hover={{
-                          transform: "translateY(-1px)",
-                          filter: "brightness(1.1)",
-                        }}
-                      >
-                        EXPRESS INTEREST NOW
-                      </Button>
-                    )}
+                    ) : (() => {
+                      const existingInterest = myInterests.find(
+                        (i) => String(typeof i.rfp === "object" ? i.rfp?.id : i.rfp) === String(id)
+                      );
+                      if (existingInterest) {
+                        const isRejected = existingInterest.status === "rejected";
+                        const isAccepted = existingInterest.status === "accepted";
+                        return (
+                          <VStack align="stretch" gap={2.5}>
+                            <Box
+                              p={3}
+                              borderRadius="xl"
+                              bg={
+                                isRejected
+                                  ? "rgba(239, 68, 68, 0.1)"
+                                  : isAccepted
+                                  ? "rgba(16, 185, 129, 0.1)"
+                                  : "rgba(245, 158, 11, 0.1)"
+                              }
+                              border={
+                                isRejected
+                                  ? "1px solid rgba(239, 68, 68, 0.3)"
+                                  : isAccepted
+                                  ? "1px solid rgba(16, 185, 129, 0.3)"
+                                  : "1px solid rgba(245, 158, 11, 0.3)"
+                              }
+                            >
+                              <Text
+                                fontSize="xs"
+                                fontWeight="bold"
+                                color={isRejected ? "#fca5a5" : isAccepted ? "#6ee7b7" : "#fde68a"}
+                              >
+                                {isRejected
+                                  ? `Your proposal (${existingInterest.quotation_id || `#${existingInterest.id}`}) was declined by ${rfp.company_name}.`
+                                  : isAccepted
+                                  ? `Your proposal (${existingInterest.quotation_id || `#${existingInterest.id}`}) was accepted by ${rfp.company_name}!`
+                                  : `Proposal (${existingInterest.quotation_id || `#${existingInterest.id}`}) is pending review by ${rfp.company_name}.`}
+                              </Text>
+                            </Box>
+                            <Button
+                              onClick={() => navigate("/my-rfp-interests")}
+                              w="full"
+                              h="42px"
+                              borderRadius="xl"
+                              fontWeight="black"
+                              fontSize="xs"
+                              letterSpacing="widest"
+                              bg={
+                                isRejected
+                                  ? "rgba(239, 68, 68, 0.15)"
+                                  : isAccepted
+                                  ? "rgba(16, 185, 129, 0.18)"
+                                  : "rgba(245, 158, 11, 0.15)"
+                              }
+                              color={isRejected ? "#f87171" : isAccepted ? "#34d399" : "#fbbf24"}
+                              border={
+                                isRejected
+                                  ? "1px solid rgba(239, 68, 68, 0.35)"
+                                  : isAccepted
+                                  ? "1px solid rgba(16, 185, 129, 0.35)"
+                                  : "1px solid rgba(245, 158, 11, 0.35)"
+                              }
+                            >
+                              {isRejected ? (
+                                <>
+                                  <AlertCircle size={15} style={{ marginRight: "6px" }} />
+                                  INTEREST REJECTED
+                                </>
+                              ) : isAccepted ? (
+                                <>
+                                  <CheckCircle2 size={15} style={{ marginRight: "6px" }} />
+                                  PROPOSAL ACCEPTED
+                                </>
+                              ) : (
+                                <>
+                                  <Clock size={15} style={{ marginRight: "6px" }} />
+                                  INTEREST SUBMITTED (PENDING)
+                                </>
+                              )}
+                            </Button>
+                          </VStack>
+                        );
+                      }
+                      return (
+                        <Button
+                          onClick={handleExpressInterestClick}
+                          w="full"
+                          h="42px"
+                          borderRadius="xl"
+                          fontWeight="black"
+                          fontSize="xs"
+                          letterSpacing="widest"
+                          color="white"
+                          style={{
+                            background: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
+                            boxShadow: "0 4px 15px rgba(16, 185, 129, 0.25)",
+                          }}
+                          _hover={{
+                            transform: "translateY(-1px)",
+                            filter: "brightness(1.1)",
+                          }}
+                        >
+                          EXPRESS INTEREST NOW
+                        </Button>
+                      );
+                    })()}
 
                     <Button
                       onClick={() => {

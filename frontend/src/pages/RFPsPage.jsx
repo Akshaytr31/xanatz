@@ -1177,7 +1177,12 @@ const RFPsPage = () => {
                                 }
                               }
 
-                              if (myInterests.some((i) => String(i.rfp) === String(rfp.id))) {
+                              const existingInterest = myInterests.find(
+                                (i) => String(typeof i.rfp === "object" ? i.rfp?.id : i.rfp) === String(rfp.id)
+                              );
+                              if (existingInterest) {
+                                const isRejected = existingInterest.status === "rejected";
+                                const isAccepted = existingInterest.status === "accepted";
                                 return (
                                   <Button
                                     h="8"
@@ -1185,14 +1190,43 @@ const RFPsPage = () => {
                                     borderRadius="lg"
                                     fontSize="10px"
                                     fontWeight="bold"
-                                    bg="rgba(16, 185, 129, 0.15)"
-                                    color="#34d399"
-                                    border="1px solid rgba(16, 185, 129, 0.3)"
-                                    cursor="default"
-                                    onClick={(e) => e.stopPropagation()}
+                                    bg={
+                                      isRejected
+                                        ? "rgba(239, 68, 68, 0.15)"
+                                        : isAccepted
+                                        ? "rgba(16, 185, 129, 0.18)"
+                                        : "rgba(245, 158, 11, 0.15)"
+                                    }
+                                    color={isRejected ? "#f87171" : isAccepted ? "#34d399" : "#fbbf24"}
+                                    border={
+                                      isRejected
+                                        ? "1px solid rgba(239, 68, 68, 0.35)"
+                                        : isAccepted
+                                        ? "1px solid rgba(16, 185, 129, 0.35)"
+                                        : "1px solid rgba(245, 158, 11, 0.35)"
+                                    }
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      navigate("/my-rfp-interests");
+                                    }}
+                                    title="View proposal status"
                                   >
-                                    <CheckCircle2 size={12} style={{ marginRight: "4px" }} />
-                                    SUBMITTED
+                                    {isRejected ? (
+                                      <>
+                                        <XIcon size={12} style={{ marginRight: "4px" }} />
+                                        REJECTED
+                                      </>
+                                    ) : isAccepted ? (
+                                      <>
+                                        <CheckCircle2 size={12} style={{ marginRight: "4px" }} />
+                                        ACCEPTED
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Clock size={12} style={{ marginRight: "4px" }} />
+                                        SUBMITTED
+                                      </>
+                                    )}
                                   </Button>
                                 );
                               }
@@ -1476,7 +1510,12 @@ const RFPsPage = () => {
                                 }
                               }
 
-                              if (myInterests.some((i) => String(i.rfp) === String(rfp.id))) {
+                              const existingInterest = myInterests.find(
+                                (i) => String(typeof i.rfp === "object" ? i.rfp?.id : i.rfp) === String(rfp.id)
+                              );
+                              if (existingInterest) {
+                                const isRejected = existingInterest.status === "rejected";
+                                const isAccepted = existingInterest.status === "accepted";
                                 return (
                                   <Button
                                     h="8.5"
@@ -1484,14 +1523,43 @@ const RFPsPage = () => {
                                     borderRadius="xl"
                                     fontSize="xs"
                                     fontWeight="bold"
-                                    bg="rgba(16, 185, 129, 0.15)"
-                                    color="#34d399"
-                                    border="1px solid rgba(16, 185, 129, 0.3)"
-                                    cursor="default"
-                                    onClick={(e) => e.stopPropagation()}
+                                    bg={
+                                      isRejected
+                                        ? "rgba(239, 68, 68, 0.15)"
+                                        : isAccepted
+                                        ? "rgba(16, 185, 129, 0.18)"
+                                        : "rgba(245, 158, 11, 0.15)"
+                                    }
+                                    color={isRejected ? "#f87171" : isAccepted ? "#34d399" : "#fbbf24"}
+                                    border={
+                                      isRejected
+                                        ? "1px solid rgba(239, 68, 68, 0.35)"
+                                        : isAccepted
+                                        ? "1px solid rgba(16, 185, 129, 0.35)"
+                                        : "1px solid rgba(245, 158, 11, 0.35)"
+                                    }
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      navigate("/my-rfp-interests");
+                                    }}
+                                    title="View proposal status"
                                   >
-                                    <CheckCircle2 size={13} style={{ marginRight: "4px" }} />
-                                    INTEREST SUBMITTED
+                                    {isRejected ? (
+                                      <>
+                                        <XIcon size={13} style={{ marginRight: "4px" }} />
+                                        INTEREST REJECTED
+                                      </>
+                                    ) : isAccepted ? (
+                                      <>
+                                        <CheckCircle2 size={13} style={{ marginRight: "4px" }} />
+                                        PROPOSAL ACCEPTED
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Clock size={13} style={{ marginRight: "4px" }} />
+                                        INTEREST SUBMITTED
+                                      </>
+                                    )}
                                   </Button>
                                 );
                               }
