@@ -13,8 +13,8 @@ const Register = () => {
     api
       .get("public-stats/")
       .then((res) => {
-        if (isMounted && res.data) {
-          setRandomUsers(res.data.random_users || []);
+        if (isMounted && res.data && typeof res.data === "object") {
+          setRandomUsers(Array.isArray(res.data.random_users) ? res.data.random_users : []);
           setTotalUsers(res.data.total_users ?? null);
         }
       })
