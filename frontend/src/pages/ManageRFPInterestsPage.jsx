@@ -11,6 +11,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import RFPChatModal from "../components/rfp/RFPChatModal";
+import AIEnhancedTextarea from "../components/AIEnhancedTextarea";
 import api, { backendUrl } from "../api";
 import { getMemberPermissions } from "../utils/companyPermissions";
 import { formatDate } from "../utils/dateUtils";
@@ -647,13 +648,13 @@ const ManageRFPInterestsPage = () => {
                             </HStack>
 
                             {/* Review Text */}
-                            <Box
-                              as="textarea"
+                            <AIEnhancedTextarea
+                              context="RFP Partner Review"
                               placeholder="Write a brief review about your experience working on this RFP..."
                               value={reviewText}
-                              onChange={(e) => setReviewText(e.target.value)}
+                              onChange={(val) => setReviewText(val)}
                               rows={3}
-                              style={{
+                              textareaStyle={{
                                 width: "100%",
                                 background: "var(--color-input-bg)",
                                 color: "white",

@@ -23,6 +23,7 @@ import {
 } from "@chakra-ui/react";
 import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "../components/Navbar";
+import AIEnhancedTextarea from "../components/AIEnhancedTextarea";
 import api, { backendUrl } from "../api";
 import { formatDate } from "../utils/dateUtils";
 import { useNavigate } from "react-router-dom";
@@ -1065,18 +1066,20 @@ const FreelancerDashboard = () => {
                 </Box>
 
                 <Box>
-                  <Text color="rgba(255,255,255,0.6)" fontSize="xs" fontWeight="bold" mb={2}>
-                    ABOUT / FREELANCER SUMMARY
-                  </Text>
-                  <Textarea
+                  <AIEnhancedTextarea
+                    label="ABOUT / FREELANCER SUMMARY"
+                    labelStyle={{ color: "rgba(255,255,255,0.6)", fontSize: "xs", fontWeight: "bold", mb: 2 }}
                     placeholder="Describe your expertise, experience, industries served, and what you deliver for clients..."
                     value={settingsForm.about}
-                    onChange={(e) => setSettingsForm({ ...settingsForm, about: e.target.value })}
-                    minH="130px"
-                    bg="rgba(0, 0, 0, 0.3)"
-                    border="1px solid rgba(255,255,255,0.1)"
-                    color="white"
-                    _focus={{ borderColor: "#8b5cf6" }}
+                    onChange={(val) => setSettingsForm({ ...settingsForm, about: val })}
+                    rows={5}
+                    textareaStyle={{
+                      minHeight: "130px",
+                      background: "rgba(0, 0, 0, 0.3)",
+                      border: "1px solid rgba(255,255,255,0.1)",
+                      color: "white",
+                      borderRadius: "10px",
+                    }}
                   />
                 </Box>
 
@@ -1145,18 +1148,20 @@ const FreelancerDashboard = () => {
                 </Box>
 
                 <Box>
-                  <Text color="rgba(255,255,255,0.6)" fontSize="xs" fontWeight="bold" mb={2}>
-                    DESCRIPTION
-                  </Text>
-                  <Textarea
+                  <AIEnhancedTextarea
+                    label="DESCRIPTION"
+                    labelStyle={{ color: "rgba(255,255,255,0.6)", fontSize: "xs", fontWeight: "bold", mb: 2 }}
                     placeholder="Describe the project, client challenge, solution built, and tech stack used..."
                     value={projectForm.description}
-                    onChange={(e) => setProjectForm({ ...projectForm, description: e.target.value })}
-                    minH="100px"
-                    bg="rgba(0,0,0,0.3)"
-                    border="1px solid rgba(255,255,255,0.1)"
-                    color="white"
-                    _focus={{ borderColor: "#8b5cf6" }}
+                    onChange={(val) => setProjectForm({ ...projectForm, description: val })}
+                    rows={4}
+                    textareaStyle={{
+                      minHeight: "100px",
+                      background: "rgba(0,0,0,0.3)",
+                      border: "1px solid rgba(255,255,255,0.1)",
+                      color: "white",
+                      borderRadius: "10px",
+                    }}
                   />
                 </Box>
 

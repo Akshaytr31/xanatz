@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import api from "../../api";
+import AIEnhancedTextarea from "../AIEnhancedTextarea";
 
 const MotionBox = motion.create(Box);
 
@@ -201,25 +202,13 @@ const CompanyFAQModal = ({ isOpen, onClose, companyId, faq, onSaved }) => {
 
                   {/* Answer */}
                   <Box>
-                    <Text {...labelStyle}>ANSWER *</Text>
-                    <Box
-                      as="textarea"
+                    <AIEnhancedTextarea
+                      label="ANSWER *"
+                      labelStyle={labelStyle}
                       value={form.answer}
-                      onChange={setE("answer")}
+                      onChange={(val) => setForm((prev) => ({ ...prev, answer: val }))}
                       placeholder="Detail the answer to the question..."
                       rows={6}
-                      style={{
-                        background: "var(--color-glass)",
-                        color: "white",
-                        borderRadius: "lg",
-                        border: "1px solid var(--color-card-border)",
-                        fontSize: "14px",
-                        padding: "12px 16px",
-                        width: "100%",
-                        outline: "none",
-                        resize: "vertical",
-                        fontFamily: "inherit",
-                      }}
                     />
                   </Box>
                 </VStack>

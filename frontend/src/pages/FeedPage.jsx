@@ -7,6 +7,7 @@ import Navbar from "../components/Navbar";
 import ShareModal from "../components/ShareModal";
 import ConnectButton from "../components/ConnectButton";
 import FollowButton from "../components/FollowButton";
+import AIEnhancedTextarea from "../components/AIEnhancedTextarea";
 import {
   Send,
   Heart,
@@ -2087,15 +2088,15 @@ const FeedPage = () => {
               </div>
 
               {/* Textarea */}
-              <textarea
-                ref={textareaRef}
+              <AIEnhancedTextarea
+                context="Feed Post"
                 placeholder={`What's your latest milestone or idea, ${
                   isCompany ? activeCompany?.name || "Company" : user?.first_name || "Member"
                 }?`}
                 value={content}
-                onChange={(e) => setContent(e.target.value)}
+                onChange={(val) => setContent(val)}
                 rows={3}
-                style={{
+                textareaStyle={{
                   width: "100%",
                   background: "var(--color-input-bg, rgba(0,0,0,0.2))",
                   border: "1px solid var(--color-input-border, rgba(255,255,255,0.08))",
@@ -2109,16 +2110,6 @@ const FeedPage = () => {
                   fontFamily: "inherit",
                   lineHeight: "1.5",
                   transition: "border 0.2s ease, box-shadow 0.2s ease",
-                }}
-                onFocus={(e) => {
-                  e.target.style.borderColor = isCompany ? "#8b5cf6" : "#10b981";
-                  e.target.style.boxShadow = isCompany
-                    ? "0 0 0 3px rgba(139, 92, 246, 0.2)"
-                    : "0 0 0 3px rgba(16, 185, 129, 0.2)";
-                }}
-                onBlur={(e) => {
-                  e.target.style.borderColor = "var(--color-input-border, rgba(255,255,255,0.08))";
-                  e.target.style.boxShadow = "none";
                 }}
               />
 

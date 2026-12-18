@@ -38,6 +38,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import api from "../../api";
+import AIEnhancedTextarea from "../AIEnhancedTextarea";
 import CompanyProfileModal from "./CompanyProfileModal";
 
 const MotionBox = motion.create(Box);
@@ -568,24 +569,26 @@ const CompanySection = ({ user, refreshTrigger, onCompanyChange }) => {
 
                 {/* Review Text Input */}
                 <Box>
-                  <Text color="var(--color-text-secondary, rgba(255,255,255,0.7))" fontSize="xs" fontWeight="bold" mb={2} letterSpacing="wide">
-                    WRITTEN REVIEW / FEEDBACK (OPTIONAL)
-                  </Text>
-                  <Textarea
+                  <AIEnhancedTextarea
+                    label="WRITTEN REVIEW / FEEDBACK (OPTIONAL)"
+                    labelStyle={{ color: "var(--color-text-secondary, rgba(255,255,255,0.7))", fontSize: "xs", fontWeight: "bold", mb: 2, letterSpacing: "wide" }}
                     placeholder="Describe culture, projects, management, or your reason for departure..."
                     value={leaveModalState.reviewText}
-                    onChange={(e) =>
+                    onChange={(val) =>
                       setLeaveModalState((prev) => ({
                         ...prev,
-                        reviewText: e.target.value,
+                        reviewText: val,
                       }))
                     }
-                    minH="100px"
-                    bg="rgba(0,0,0,0.3)"
-                    border="1px solid rgba(255,255,255,0.12)"
-                    color="white"
-                    _focus={{ borderColor: "var(--color-accent, #8b5cf6)" }}
-                    fontSize="xs"
+                    rows={4}
+                    textareaStyle={{
+                      minHeight: "100px",
+                      background: "rgba(0,0,0,0.3)",
+                      border: "1px solid rgba(255,255,255,0.12)",
+                      color: "white",
+                      fontSize: "12px",
+                      borderRadius: "10px",
+                    }}
                   />
                 </Box>
               </VStack>

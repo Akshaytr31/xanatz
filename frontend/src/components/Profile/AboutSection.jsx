@@ -19,6 +19,7 @@ import {
 } from "@chakra-ui/react";
 import { Edit2 } from "lucide-react";
 import api from "../../api";
+import AIEnhancedTextarea from "../AIEnhancedTextarea";
 
 const AboutSection = ({ user, onUpdate }) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -91,16 +92,20 @@ const AboutSection = ({ user, onUpdate }) => {
               <DialogBody p={6}>
                 <VStack gap={4}>
                   <Box w="full">
-                    <Text mb={2} color="whiteAlpha.700" fontSize="sm">About Summary *</Text>
-                    <Textarea
+                    <AIEnhancedTextarea
+                      label="About Summary *"
+                      labelStyle={{ mb: 2, color: "whiteAlpha.700", fontSize: "sm" }}
                       value={about}
-                      onChange={(e) => setAbout(e.target.value)}
+                      onChange={(val) => setAbout(val)}
                       placeholder="You can write about your years of experience, industry, or skills."
-                      minH="200px"
-                      bg="whiteAlpha.100"
-                      color="white"
-                      borderColor="whiteAlpha.200"
-                      _focus={{ borderColor: "var(--color-accent)" }}
+                      rows={7}
+                      textareaStyle={{
+                        minHeight: "200px",
+                        background: "rgba(255,255,255,0.08)",
+                        color: "white",
+                        border: "1px solid rgba(255,255,255,0.16)",
+                        borderRadius: "8px",
+                      }}
                     />
                   </Box>
                 </VStack>

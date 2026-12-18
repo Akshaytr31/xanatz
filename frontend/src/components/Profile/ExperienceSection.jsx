@@ -22,6 +22,7 @@ import {
   Circle,
 } from "@chakra-ui/react";
 import { motion } from "framer-motion";
+import AIEnhancedTextarea from "../AIEnhancedTextarea";
 import {
   Plus,
   Edit2,
@@ -741,24 +742,25 @@ const ExperienceSection = ({ user, onUpdate }) => {
                     </Text>
                   </HStack>
                   <Box w="full">
-                    <Text
-                      mb={2}
-                      color="whiteAlpha.500"
-                      fontSize="xs"
-                      fontWeight="bold"
-                      letterSpacing="widest"
-                    >
-                      DESCRIPTION
-                    </Text>
-                    <Textarea
-                      name="description"
+                    <AIEnhancedTextarea
+                      label="DESCRIPTION"
+                      labelStyle={{
+                        mb: 2,
+                        color: "whiteAlpha.500",
+                        fontSize: "xs",
+                        fontWeight: "bold",
+                        letterSpacing: "widest",
+                      }}
                       value={formData.description}
-                      onChange={handleChange}
-                      minH="150px"
-                      bg="whiteAlpha.50"
-                      border="1px solid"
-                      borderColor="whiteAlpha.200"
-                      color="var(--color-text-primary)"
+                      onChange={(val) => setFormData((prev) => ({ ...prev, description: val }))}
+                      rows={5}
+                      textareaStyle={{
+                        minHeight: "150px",
+                        background: "rgba(255,255,255,0.04)",
+                        border: "1px solid rgba(255,255,255,0.16)",
+                        color: "var(--color-text-primary)",
+                        borderRadius: "8px",
+                      }}
                       placeholder="Outline your impact and achievements..."
                     />
                   </Box>

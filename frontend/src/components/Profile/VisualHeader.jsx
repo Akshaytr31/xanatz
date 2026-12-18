@@ -23,6 +23,7 @@ import {
   Icon,
 } from "@chakra-ui/react";
 import { motion } from "framer-motion";
+import AIEnhancedTextarea from "../AIEnhancedTextarea";
 import { MapPin, Phone, Mail, Edit2, Camera, Briefcase, Building, Globe, ShieldCheck, Search, ChevronDown, Plus, Share2 } from "lucide-react";
 import { Country, State, City } from "country-state-city";
 import api, { backendUrl } from "../../api";
@@ -629,8 +630,21 @@ const VisualHeader = ({ user, onUpdate }) => {
                     </Box>
                   </VStack>
                   <Box w="full">
-                    <Text mb={2} color="whiteAlpha.500" fontSize="xs" fontWeight="bold" letterSpacing="widest">ABOUT SUMMARY</Text>
-                    <Textarea name="about" value={formData.about} onChange={handleChange} minH="150px" bg="whiteAlpha.50" border="1px solid" borderColor="whiteAlpha.200" _focus={{ borderColor: "var(--color-accent)" }} color="var(--color-text-primary)" placeholder="Tell your professional story..." />
+                    <AIEnhancedTextarea
+                      label="ABOUT SUMMARY"
+                      labelStyle={{ mb: 2, color: "whiteAlpha.500", fontSize: "xs", fontWeight: "bold", letterSpacing: "widest" }}
+                      value={formData.about}
+                      onChange={(val) => setFormData((prev) => ({ ...prev, about: val }))}
+                      rows={5}
+                      textareaStyle={{
+                        minHeight: "150px",
+                        background: "rgba(255,255,255,0.04)",
+                        border: "1px solid rgba(255,255,255,0.16)",
+                        color: "var(--color-text-primary)",
+                        borderRadius: "8px",
+                      }}
+                      placeholder="Tell your professional story..."
+                    />
                   </Box>
                 </VStack>
               </DialogBody>

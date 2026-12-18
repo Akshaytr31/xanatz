@@ -153,6 +153,11 @@ EMAIL_HOST_USER = os.environ.get('EMAIL_USER')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_PASS')
 DEFAULT_FROM_EMAIL = os.environ.get('EMAIL_FROM')
 
+# AI Enhancement Configuration
+AI_API_KEY = os.environ.get('AI_API_KEY')
+AI_MODEL = os.environ.get('AI_MODEL', 'gpt-6-luna')
+AI_API_BASE_URL = os.environ.get('AI_API_BASE_URL', 'https://api.openai.com/v1')
+
 # REST Framework
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (

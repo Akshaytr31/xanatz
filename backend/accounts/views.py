@@ -2180,47 +2180,89 @@ class AIEnhanceView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
-        text = request.data.get('text', '').strip()
+        text = (request.data.get('text') or '').strip()
+        context_label = (request.data.get('context') or '').strip()
         if not text:
             return Response({"error": "No text provided"}, status=status.HTTP_400_BAD_REQUEST)
 
-        api_key = os.environ.get('GEMINI_API_KEY')
-        if not api_key:
-            api_key = getattr(settings, 'GEMINI_API_KEY', None)
+        api_key = (
+            os.environ.get('AI_API_KEY')
+            or getattr(settings, 'AI_API_KEY', None)
+            or os.environ.get('OPENAI_API_KEY')
+        )
+        model_name = (
+            os.environ.get('AI_MODEL')
+            or getattr(settings, 'AI_MODEL', None)
+            or os.environ.get('OPENAI_MODEL')
+            or 'gpt-6-luna'
+        )
+        base_url = (
+            os.environ.get('AI_API_BASE_URL')
+            or getattr(settings, 'AI_API_BASE_URL', None)
+            or os.environ.get('OPENAI_BASE_URL')
+            or 'https://api.openai.com/v1'
+        ).rstrip('/')
 
-        if api_key:
-            try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={api_key}"
-                headers = {'Content-Type': 'application/json'}
-                payload = {
-                    "contents": [{
-                        "parts": [{
-                            "text": f"You are a professional editor. Rewrite, format, correct grammatical/spelling errors, and enhance the following text to make it sound professional, polished, and compelling, while keeping its original meaning and length reasonably similar. Avoid adding any introductory or concluding comments, and do not wrap the output in markdown formatting (like code blocks). Return ONLY the enhanced text:\n\n{text}"
-                        }]
-                    }]
-                }
-                response = requests.post(url, json=payload, headers=headers, timeout=10)
-                if response.status_code == 200:
-                    data = response.json()
-                    enhanced = data['contents'][0]['parts'][0]['text'].strip()
-                    # Clean up markdown code blocks if the model wrapped it anyway
+        if not api_key or api_key == 'your_gpt_6_luna_api_key_here':
+            return Response(
+                {"error": "AI API key is not configured."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        try:
+            url = f"{base_url}/chat/completions"
+            headers = {
+                'Content-Type': 'application/json',
+                'Authorization': f'Bearer {api_key}',
+            }
+            context_hint = f" Context: this text is for a '{context_label}' field on a professional B2B/talent platform." if context_label else ""
+            system_prompt = (
+                "You are a professional editor. Rewrite, format, correct grammatical/spelling errors, "
+                "and enhance the user's text to make it sound professional, polished, and compelling, "
+                "while keeping its original meaning and length reasonably similar. "
+                "Avoid adding any introductory or concluding comments, and do not wrap the output in markdown code blocks. "
+                f"Return ONLY the enhanced text.{context_hint}"
+            )
+            payload = {
+                "model": model_name,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": text},
+                ],
+            }
+            response = requests.post(url, json=payload, headers=headers, timeout=20)
+            if response.status_code == 200:
+                data = response.json()
+                enhanced = (
+                    data.get('choices', [{}])[0]
+                    .get('message', {})
+                    .get('content', '')
+                    .strip()
+                )
+                if enhanced:
                     if enhanced.startswith("```") and enhanced.endswith("```"):
                         lines = enhanced.split('\n')
                         if len(lines) > 2:
                             enhanced = '\n'.join(lines[1:-1]).strip()
-                    return Response({"enhanced_text": enhanced}, status=status.HTTP_200_OK)
-            except Exception as e:
-                pass
-
-        # Fallback professional polishing logic
-        sentences = [s.strip().capitalize() for s in text.split('.') if s.strip()]
-        enhanced_text = ". ".join(sentences)
-        if enhanced_text and not enhanced_text.endswith('.'):
-            enhanced_text += '.'
-        if len(enhanced_text) < 45:
-            enhanced_text += " Committed to driving results and collaborating effectively with the team."
-        
-        return Response({"enhanced_text": enhanced_text}, status=status.HTTP_200_OK)
+                    return Response(
+                        {"enhanced_text": enhanced, "model": model_name},
+                        status=status.HTTP_200_OK,
+                    )
+                return Response(
+                    {"error": "AI returned an empty response."},
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
+            print(f"AI Enhance ({model_name}) error {response.status_code}: {response.text[:300]}")
+            return Response(
+                {"error": "AI service returned an error.", "detail": response.text[:200]},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+        except Exception as e:
+            print(f"AI Enhance ({model_name}) exception: {e}")
+            return Response(
+                {"error": "Failed to reach AI service."},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
 
 
 class PublicStatsView(APIView):

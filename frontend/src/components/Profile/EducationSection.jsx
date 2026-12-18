@@ -22,6 +22,7 @@ import {
   Circle,
 } from "@chakra-ui/react";
 import { motion } from "framer-motion";
+import AIEnhancedTextarea from "../AIEnhancedTextarea";
 import { Plus, Edit2, GraduationCap, Trash2, MapPin, Calendar, School } from "lucide-react";
 import api from "../../api";
 import { formatDate } from "../../utils/dateUtils";
@@ -257,8 +258,21 @@ const EducationSection = ({ user, onUpdate }) => {
                     </Box>
                   </HStack>
                   <Box w="full">
-                    <Text mb={2} color="whiteAlpha.500" fontSize="xs" fontWeight="bold" letterSpacing="widest">ACTIVITIES & SOCIETIES</Text>
-                    <Textarea name="description" value={formData.description} onChange={handleChange} minH="150px" bg="whiteAlpha.50" border="1px solid" borderColor="whiteAlpha.200" color="var(--color-text-primary)" placeholder="Outline your academic achievements..." />
+                    <AIEnhancedTextarea
+                      label="ACTIVITIES & SOCIETIES"
+                      labelStyle={{ mb: 2, color: "whiteAlpha.500", fontSize: "xs", fontWeight: "bold", letterSpacing: "widest" }}
+                      value={formData.description}
+                      onChange={(val) => setFormData((prev) => ({ ...prev, description: val }))}
+                      rows={5}
+                      textareaStyle={{
+                        minHeight: "150px",
+                        background: "rgba(255,255,255,0.04)",
+                        border: "1px solid rgba(255,255,255,0.16)",
+                        color: "var(--color-text-primary)",
+                        borderRadius: "8px",
+                      }}
+                      placeholder="Outline your academic achievements..."
+                    />
                   </Box>
                 </VStack>
               </DialogBody>

@@ -39,6 +39,7 @@ import {
   ChevronUp,
 } from "lucide-react";
 import api, { backendUrl } from "../../api";
+import AIEnhancedTextarea from "../AIEnhancedTextarea";
 
 export const getProfileCompletionDetails = (user) => {
   if (!user) return { items: [], completedCount: 0, pct: 0 };
@@ -467,15 +468,20 @@ const CompleteProfileModal = ({ isOpen, onClose, user, onProfileUpdated }) => {
 
                             {item.key === "about" && (
                               <VStack align="stretch" gap={3}>
-                                <Textarea
+                                <AIEnhancedTextarea
+                                  context="Profile About Summary"
                                   placeholder="Write a concise overview of your skills, background, and services offered..."
                                   value={about}
-                                  onChange={(e) => setAbout(e.target.value)}
-                                  size="sm"
-                                  minH="90px"
-                                  bg="rgba(0,0,0,0.3)"
-                                  borderColor="rgba(255,255,255,0.15)"
-                                  color="white"
+                                  onChange={(val) => setAbout(val)}
+                                  rows={3}
+                                  textareaStyle={{
+                                    minHeight: "90px",
+                                    background: "rgba(0,0,0,0.3)",
+                                    border: "1px solid rgba(255,255,255,0.15)",
+                                    color: "white",
+                                    borderRadius: "8px",
+                                    fontSize: "13px",
+                                  }}
                                 />
                                 <Button
                                   size="xs"
@@ -759,13 +765,19 @@ const CompleteProfileModal = ({ isOpen, onClose, user, onProfileUpdated }) => {
                                     disabled={expForm.current}
                                   />
                                 </HStack>
-                                <Textarea
+                                <AIEnhancedTextarea
+                                  context="Work Experience Description"
                                   placeholder="Key accomplishments and responsibilities..."
                                   value={expForm.description}
-                                  onChange={(e) => setExpForm({ ...expForm, description: e.target.value })}
-                                  size="sm"
-                                  bg="rgba(0,0,0,0.3)"
-                                  color="white"
+                                  onChange={(val) => setExpForm({ ...expForm, description: val })}
+                                  rows={3}
+                                  textareaStyle={{
+                                    background: "rgba(0,0,0,0.3)",
+                                    border: "1px solid rgba(255,255,255,0.15)",
+                                    color: "white",
+                                    borderRadius: "8px",
+                                    fontSize: "13px",
+                                  }}
                                 />
                                 <Button
                                   size="xs"
@@ -855,13 +867,19 @@ const CompleteProfileModal = ({ isOpen, onClose, user, onProfileUpdated }) => {
                                   bg="rgba(0,0,0,0.3)"
                                   color="white"
                                 />
-                                <Textarea
+                                <AIEnhancedTextarea
+                                  context="Portfolio Project Description"
                                   placeholder="Project description and impact..."
                                   value={projForm.description}
-                                  onChange={(e) => setProjForm({ ...projForm, description: e.target.value })}
-                                  size="sm"
-                                  bg="rgba(0,0,0,0.3)"
-                                  color="white"
+                                  onChange={(val) => setProjForm({ ...projForm, description: val })}
+                                  rows={3}
+                                  textareaStyle={{
+                                    background: "rgba(0,0,0,0.3)",
+                                    border: "1px solid rgba(255,255,255,0.15)",
+                                    color: "white",
+                                    borderRadius: "8px",
+                                    fontSize: "13px",
+                                  }}
                                 />
                                 <HStack gap={2}>
                                   <Input

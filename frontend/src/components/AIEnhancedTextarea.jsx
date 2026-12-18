@@ -6,6 +6,7 @@ import api from "../api";
 
 export const AIEnhancedTextarea = ({
   label,
+  context,
   value,
   onChange,
   placeholder,
@@ -15,14 +16,16 @@ export const AIEnhancedTextarea = ({
   required = false
 }) => {
   const [isEnhancing, setIsEnhancing] = useState(false);
+  const [enhanceError, setEnhanceError] = useState("");
 
   const handleEnhance = async () => {
     if (!value || !value.trim()) return;
     setIsEnhancing(true);
+    setEnhanceError("");
 
     const startTime = Date.now();
     try {
-      const res = await api.post("ai/enhance/", { text: value });
+      const res = await api.post("ai/enhance/", { text: value, context: context || label || "" });
       
       // Ensure the magic animation runs for at least 1000ms for satisfying visual feedback
       const elapsedTime = Date.now() - startTime;
@@ -34,6 +37,7 @@ export const AIEnhancedTextarea = ({
       }
     } catch (err) {
       console.error("AI Enhance error:", err);
+      setEnhanceError("Unable to enhance right now. Please try again.");
     } finally {
       setIsEnhancing(false);
     }
@@ -96,7 +100,7 @@ export const AIEnhancedTextarea = ({
       >
         <Box
           as="textarea"
-          value={value}
+          value={value || ""}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           rows={rows}
@@ -115,6 +119,11 @@ export const AIEnhancedTextarea = ({
           }}
         />
       </motion.div>
+      {enhanceError && (
+        <Text fontSize="11px" color="#f87171" mt={1}>
+          {enhanceError}
+        </Text>
+      )}
     </Box>
   );
 };

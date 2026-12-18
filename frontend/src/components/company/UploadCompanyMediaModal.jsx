@@ -24,6 +24,7 @@ import {
   Film,
 } from "lucide-react";
 import api from "../../api";
+import AIEnhancedTextarea from "../AIEnhancedTextarea";
 
 const fieldStyle = {
   bg: "var(--color-glass, rgba(255,255,255,0.05))",
@@ -238,19 +239,13 @@ const UploadCompanyMediaModal = ({ isOpen, onClose, companyId, onSaved }) => {
 
                 {/* Caption */}
                 <Box>
-                  <Text {...labelStyle}>CAPTION / DESCRIPTION (OPTIONAL)</Text>
-                  <Textarea
+                  <AIEnhancedTextarea
+                    label="CAPTION / DESCRIPTION (OPTIONAL)"
+                    labelStyle={labelStyle}
                     placeholder="Provide a short description..."
                     value={form.caption}
-                    onChange={(e) => setForm({ ...form, caption: e.target.value })}
+                    onChange={(val) => setForm({ ...form, caption: val })}
                     rows={3}
-                    p={3}
-                    borderRadius="lg"
-                    bg="var(--color-glass)"
-                    color="white"
-                    borderColor="var(--color-card-border)"
-                    _focus={{ borderColor: "#34d399" }}
-                    fontSize="sm"
                   />
                 </Box>
 

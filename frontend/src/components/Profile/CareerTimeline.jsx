@@ -22,6 +22,7 @@ import {
   Tooltip,
 } from "@chakra-ui/react";
 import { motion, AnimatePresence } from "framer-motion";
+import AIEnhancedTextarea from "../AIEnhancedTextarea";
 import { Briefcase, Edit2, Plus, Trash2, Calendar, Target, Star, ChevronDown } from "lucide-react";
 import api from "../../api";
 import ConfirmDeleteModal from "../ConfirmDeleteModal";
@@ -612,20 +613,20 @@ const CareerTimeline = ({ user, onUpdate }) => {
 
                   {/* Description */}
                   <Box w="full">
-                    <Text mb={2} color="var(--color-text-muted)" fontSize="xs" fontWeight="bold" letterSpacing="widest">
-                      IMPACT &amp; RESPONSIBILITIES
-                    </Text>
-                    <Textarea
-                      name="description"
+                    <AIEnhancedTextarea
+                      label="IMPACT & RESPONSIBILITIES"
+                      labelStyle={{ mb: 2, color: "var(--color-text-muted)", fontSize: "xs", fontWeight: "bold", letterSpacing: "widest" }}
                       value={formData.description}
-                      onChange={handleChange}
-                      minH="120px"
-                      bg="var(--color-input-bg)"
-                      border="1px solid"
-                      borderColor="var(--color-input-border)"
-                      color="var(--color-text-primary)"
+                      onChange={(val) => setFormData((prev) => ({ ...prev, description: val }))}
+                      rows={4}
+                      textareaStyle={{
+                        minHeight: "120px",
+                        background: "var(--color-input-bg)",
+                        border: "1px solid var(--color-input-border)",
+                        color: "var(--color-text-primary)",
+                        borderRadius: "8px",
+                      }}
                       placeholder="Describe your key achievements..."
-                      _focus={{ borderColor: "var(--color-accent)", boxShadow: "0 0 0 1px var(--color-accent)" }}
                     />
                   </Box>
                 </VStack>
@@ -716,19 +717,20 @@ const CareerTimeline = ({ user, onUpdate }) => {
 
                   {/* Review Text */}
                   <Box w="full">
-                    <Text mb={2} color="var(--color-text-muted)" fontSize="2xs" fontWeight="black" letterSpacing="widest">
-                      YOUR REVIEW
-                    </Text>
-                    <Textarea
+                    <AIEnhancedTextarea
+                      label="YOUR REVIEW"
+                      labelStyle={{ mb: 2, color: "var(--color-text-muted)", fontSize: "2xs", fontWeight: "black", letterSpacing: "widest" }}
                       value={reviewText}
-                      onChange={(e) => setReviewText(e.target.value)}
-                      minH="100px"
-                      bg="var(--color-input-bg)"
-                      border="1px solid"
-                      borderColor="var(--color-input-border)"
-                      color="var(--color-text-primary)"
+                      onChange={(val) => setReviewText(val)}
+                      rows={4}
+                      textareaStyle={{
+                        minHeight: "100px",
+                        background: "var(--color-input-bg)",
+                        border: "1px solid var(--color-input-border)",
+                        color: "var(--color-text-primary)",
+                        borderRadius: "8px",
+                      }}
                       placeholder="What did you like or dislike? Share details about work culture, growth, and team dynamics..."
-                      _focus={{ borderColor: "var(--color-accent)", boxShadow: "0 0 0 1px var(--color-accent)" }}
                     />
                   </Box>
                 </VStack>

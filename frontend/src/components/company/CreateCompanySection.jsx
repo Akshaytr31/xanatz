@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import api from "../../api";
+import AIEnhancedTextarea from "../AIEnhancedTextarea";
 
 const MotionBox = motion.create(Box);
 
@@ -429,25 +430,13 @@ const CreateCompanySection = ({ onCreated, width, compact }) => {
 
                           {/* Description */}
                           <Box>
-                            <Text {...labelStyle}>MISSION STATEMENT</Text>
-                            <Box
-                              as="textarea"
+                            <AIEnhancedTextarea
+                              label="MISSION STATEMENT"
+                              labelStyle={labelStyle}
                               value={form.description}
-                              onChange={setE("description")}
+                              onChange={(val) => setForm((prev) => ({ ...prev, description: val }))}
                               placeholder="Describe the company's purpose and what it does..."
                               rows={3}
-                              style={{
-                                background: "var(--color-glass)",
-                                color: "white",
-                                borderRadius: "lg",
-                                border: "1px solid var(--color-card-border)",
-                                fontSize: "14px",
-                                padding: "12px 16px",
-                                width: "100%",
-                                outline: "none",
-                                resize: "vertical",
-                                fontFamily: "inherit",
-                              }}
                             />
                           </Box>
 
