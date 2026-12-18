@@ -5,6 +5,7 @@ import {
 } from "@chakra-ui/react";
 import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "../components/Navbar";
+import { useAccount } from "../context/AccountContext";
 import VisualHeader from "../components/Profile/VisualHeader";
 import CareerTimeline from "../components/Profile/CareerTimeline";
 import EducationSection from "../components/Profile/EducationSection";
@@ -241,6 +242,7 @@ const FreelancerCard = ({ user, becomingFreelancer, onBecomeFreelancer, navigate
 
 /* ─── Company switcher card ───────────────────────────────── */
 const CompanySwitchCard = ({ user, navigate }) => {
+  const { switchAccountMode } = useAccount();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -277,7 +279,7 @@ const CompanySwitchCard = ({ user, navigate }) => {
 
         <div ref={ref} style={{ position: "relative" }}>
           <button
-            onClick={single ? () => navigate(`/company/${accessible[0].id}`) : () => setOpen(v => !v)}
+            onClick={single ? () => { switchAccountMode("company", accessible[0]); navigate(`/company/${accessible[0].id}/dashboard`); } : () => setOpen(v => !v)}
             style={{
               width: "100%", padding: "10px 16px", borderRadius: 10,
               background: "linear-gradient(135deg, #1d4ed8, #60a5fa)",
@@ -320,7 +322,7 @@ const CompanySwitchCard = ({ user, navigate }) => {
                 {accessible.map((company, i) => (
                   <button
                     key={company.id}
-                    onClick={() => { setOpen(false); navigate(`/company/${company.id}`); }}
+                    onClick={() => { setOpen(false); switchAccountMode("company", company); navigate(`/company/${company.id}/dashboard`); }}
                     style={{
                       width: "100%", display: "flex", alignItems: "center", gap: 10,
                       padding: "11px 14px", background: "transparent",
@@ -370,6 +372,7 @@ const Profile = () => {
   const [isCompletionModalOpen, setIsCompletionModalOpen] = useState(false);
   const [becomingFreelancer, setBecomingFreelancer]       = useState(false);
   const navigate = useNavigate();
+  const { switchAccountMode } = useAccount();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get("tab") === "activity" ? "activity" : "overview";
 
@@ -948,7 +951,7 @@ const Profile = () => {
                       {(user?.companies || []).filter(c => c.is_owner || Boolean(c.access_role)).map(company => (
                         <button
                           key={company.id}
-                          onClick={() => navigate(`/company/${company.id}`)}
+                          onClick={() => { switchAccountMode("company", company); navigate(`/company/${company.id}/dashboard`); }}
                           style={{
                             padding: "8px 12px", borderRadius: 9,
                             background: "rgba(59,130,246,0.08)",

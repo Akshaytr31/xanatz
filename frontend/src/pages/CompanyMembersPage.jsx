@@ -139,7 +139,7 @@ const CompanyMembersPage = () => {
         <ShieldAlert size={48} color="#ef4444" />
         <Text color="var(--color-text-primary)" fontSize="xl" fontWeight="bold">Access Denied</Text>
         <Text color="var(--color-text-secondary)">Only Super Admins and Admins can assign or manage team roles.</Text>
-        <Button mt={4} onClick={() => navigate(`/company/${id}`)} colorScheme="blue">
+        <Button mt={4} onClick={() => navigate(`/company/${id}/dashboard`)} colorScheme="blue">
           Back to Dashboard
         </Button>
       </Flex>
@@ -182,7 +182,7 @@ const CompanyMembersPage = () => {
             <Box>
               <Button variant="ghost" color="var(--color-text-muted)" fontWeight="bold" fontSize="xs"
                 letterSpacing="widest" px={0} mb={6} _hover={{ color: "white", transform: "translateX(-4px)" }} transition="all 0.3s"
-                onClick={() => navigate(`/company/${id}`)}>
+                onClick={() => navigate(`/company/${id}/dashboard`)}>
                 <ArrowLeft size={14} style={{ marginRight: "8px" }} />
                 BACK TO DASHBOARD
               </Button>

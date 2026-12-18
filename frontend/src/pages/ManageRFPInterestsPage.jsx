@@ -274,7 +274,7 @@ const ManageRFPInterestsPage = () => {
             <VStack align="start" gap={1}>
               <Button variant="ghost" color="var(--color-text-muted)" fontWeight="bold" fontSize="2xs"
                 letterSpacing="widest" px={0} mb={2} _hover={{ color: "white", transform: "translateX(-4px)" }}
-                transition="all 0.3s" onClick={() => navigate(`/company/${id}`)}>
+                transition="all 0.3s" onClick={() => navigate(`/company/${id}/dashboard`)}>
                 <ArrowLeft size={13} style={{ marginRight: "6px" }} />
                 BACK TO DASHBOARD
               </Button>

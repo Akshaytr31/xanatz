@@ -328,7 +328,7 @@ const ManageOpeningsPage = () => {
             mb={6}
             _hover={{ color: "white", transform: "translateX(-4px)" }}
             transition="all 0.3s"
-            onClick={() => navigate(`/company/${id}`)}
+            onClick={() => navigate(`/company/${id}/dashboard`)}
           >
             <ArrowLeft size={12} style={{ marginRight: "6px" }} />
             BACK TO COMPANY
