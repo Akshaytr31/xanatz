@@ -1302,7 +1302,8 @@ class MessageViewSet(viewsets.ModelViewSet):
     def conversations(self, request):
         user = request.user
         company_id = request.query_params.get('company_id')
-        from django.utils import timezone
+        import datetime as dt
+        min_dt = dt.datetime(1970, 1, 1, tzinfo=dt.timezone.utc)
         
         my_companies = Company.objects.filter(
             Q(creator=user) | Q(members=user) | Q(company_members__user=user)
@@ -1418,7 +1419,7 @@ class MessageViewSet(viewsets.ModelViewSet):
                 except RFP.DoesNotExist:
                     pass
 
-            conversations_data.sort(key=lambda x: x['last_message_time'] or timezone.now(), reverse=True)
+            conversations_data.sort(key=lambda x: x['last_message_time'] or min_dt, reverse=True)
             return Response(conversations_data)
 
         # Personal conversations (Default or mode=personal)
@@ -1517,7 +1518,7 @@ class MessageViewSet(viewsets.ModelViewSet):
                 'unread_count': unread_count
             })
             
-        conversations_data.sort(key=lambda x: x['last_message_time'] or timezone.now(), reverse=True)
+        conversations_data.sort(key=lambda x: x['last_message_time'] or min_dt, reverse=True)
         return Response(conversations_data)
 
     @action(detail=False, methods=['get'])

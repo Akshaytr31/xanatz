@@ -766,7 +766,9 @@ const MessagesPage = () => {
                     messages.map((msg, index) => {
                       const senderId = typeof msg.sender === "object" ? msg.sender?.id : msg.sender;
                       const isMe = currentUser && (Number(senderId) === Number(currentUser.id) || String(senderId) === String(currentUser.id));
-                      const isAdminMsg = msg.is_xanatz_admin === true || msg.sender_role === "Xanatz Admin" || (msg.sender_email && (msg.sender_email.toLowerCase().includes("admin") || msg.sender_email.toLowerCase().includes("xanatz")));
+                      const isAdminMsg = msg.rfp
+                        ? msg.is_xanatz_admin === true
+                        : (msg.is_xanatz_admin === true || msg.sender_role === "Xanatz Admin" || (msg.sender_email && (msg.sender_email.toLowerCase().includes("admin") || msg.sender_email.toLowerCase().includes("xanatz"))));
                       const timeStr = msg.created_at
                         ? new Date(msg.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
                         : "";
@@ -819,7 +821,8 @@ const MessagesPage = () => {
                                 </span>
                               ) : (
                                 <span style={{ background: isMe ? "rgba(255,255,255,0.2)" : "rgba(59, 130, 246, 0.2)", color: isMe ? "white" : "#60a5fa", border: isMe ? "1px solid rgba(255,255,255,0.3)" : "1px solid rgba(59, 130, 246, 0.3)", borderRadius: "4px", fontSize: "8px", padding: "1px 5px", fontWeight: "bold", display: "inline-flex", alignItems: "center", gap: "3px" }}>
-                                  <Building2 size={9} /> {(msg.sender_role || "COMPANY MEMBER").toUpperCase()}
+                                  {(msg.sender_role === "Personal Profile" || msg.sender_role === "General User") ? <User size={9} /> : <Building2 size={9} />}
+                                  {(msg.sender_role || "PERSONAL PROFILE").toUpperCase()}
                                 </span>
                               )}
                             </div>

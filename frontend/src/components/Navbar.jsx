@@ -632,6 +632,7 @@ const Navbar = () => {
               label="Chats"
               active={isMessagesOpen}
               onClick={() => {
+                if (!isMessagesOpen) fetchConversations();
                 setIsMessagesOpen(!isMessagesOpen);
                 setIsNotificationsOpen(false);
                 setIsProfileOpen(false);
@@ -679,88 +680,133 @@ const Navbar = () => {
                       View all
                     </button>
                   </div>
-                  <div style={{ maxHeight: "280px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+                  <div style={{ maxHeight: "320px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "0.25rem" }}>
                     {conversations.length === 0 ? (
                       <div style={{ padding: "1.5rem 1rem", textAlign: "center", color: "var(--color-text-muted)", fontSize: "0.75rem" }}>
                         <MessageSquare size={24} style={{ margin: "0 auto 8px", opacity: 0.5 }} />
                         No messages yet
                       </div>
                     ) : (
-                      conversations.slice(0, 4).map((conv) => (
-                        <div
-                          key={conv.id}
-                          onClick={() => {
-                            setIsMessagesOpen(false);
-                            navigate("/messages", { state: { selectedConversation: conv } });
-                          }}
-                          style={{
-                            display: "flex",
-                            gap: "0.75rem",
-                            padding: "0.75rem",
-                            borderRadius: "0.5rem",
-                            background: conv.unread_count > 0 ? "rgba(59,130,246,0.06)" : "transparent",
-                            cursor: "pointer",
-                            transition: "background 0.2s",
-                          }}
-                          onMouseEnter={(e) => e.currentTarget.style.background = "var(--color-card-border)"}
-                          onMouseLeave={(e) => e.currentTarget.style.background = conv.unread_count > 0 ? "rgba(59,130,246,0.06)" : "transparent"}
-                        >
-                          {conv.profile_picture ? (
-                            <img
-                              src={conv.profile_picture}
-                              alt=""
-                              style={{ width: "32px", height: "32px", borderRadius: "50%", objectFit: "cover" }}
-                            />
-                          ) : (
-                            <div
-                              style={{
-                                width: "32px",
-                                height: "32px",
-                                borderRadius: "50%",
-                                background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                color: "white",
-                                fontWeight: "bold",
-                                fontSize: "0.7rem",
-                                flexShrink: 0,
-                              }}
-                            >
-                              {conv.name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2)}
-                            </div>
-                          )}
-                          <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
-                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "4px" }}>
-                              <div style={{ display: "flex", alignItems: "center", gap: "4px", minWidth: 0 }}>
-                                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--color-text-primary)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                                  {conv.name}
-                                </span>
-                                {conv.is_rfp_chat && (
-                                  <span style={{ background: "rgba(139,92,246,0.2)", color: "#c4b5fd", border: "1px solid rgba(139,92,246,0.4)", borderRadius: "4px", fontSize: "8px", padding: "0 4px", fontWeight: "bold", flexShrink: 0 }}>
-                                    RFP
-                                  </span>
-                                )}
+                      conversations.map((conv) => {
+                        const initials = (conv.name || "?")
+                          .trim()
+                          .split(/\s+/)
+                          .map((n) => n[0] || "")
+                          .join("")
+                          .toUpperCase()
+                          .slice(0, 2) || "?";
+                        return (
+                          <div
+                            key={conv.id}
+                            onClick={() => {
+                              setIsMessagesOpen(false);
+                              navigate("/messages", { state: { selectedConversation: conv } });
+                            }}
+                            style={{
+                              display: "flex",
+                              gap: "0.75rem",
+                              padding: "0.75rem",
+                              borderRadius: "0.5rem",
+                              background: conv.unread_count > 0 ? "rgba(59,130,246,0.06)" : "transparent",
+                              cursor: "pointer",
+                              transition: "background 0.2s",
+                            }}
+                            onMouseEnter={(e) => e.currentTarget.style.background = "var(--color-card-border)"}
+                            onMouseLeave={(e) => e.currentTarget.style.background = conv.unread_count > 0 ? "rgba(59,130,246,0.06)" : "transparent"}
+                          >
+                            {conv.profile_picture ? (
+                              <img
+                                src={conv.profile_picture}
+                                alt=""
+                                style={{ width: "32px", height: "32px", borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
+                              />
+                            ) : (
+                              <div
+                                style={{
+                                  width: "32px",
+                                  height: "32px",
+                                  borderRadius: "50%",
+                                  background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  color: "white",
+                                  fontWeight: "bold",
+                                  fontSize: "0.7rem",
+                                  flexShrink: 0,
+                                }}
+                              >
+                                {initials}
                               </div>
-                              {conv.unread_count > 0 && (
-                                <span
-                                  style={{
-                                    width: "8px",
-                                    height: "8px",
-                                    borderRadius: "50%",
-                                    background: "#ef4444",
-                                    display: "inline-block",
-                                  }}
-                                />
+                            )}
+                            <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
+                              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "4px" }}>
+                                <div style={{ display: "flex", alignItems: "center", gap: "4px", minWidth: 0 }}>
+                                  <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--color-text-primary)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                    {conv.name || "Unknown"}
+                                  </span>
+                                  {conv.is_rfp_chat && (
+                                    <span style={{ background: "rgba(139,92,246,0.2)", color: "#c4b5fd", border: "1px solid rgba(139,92,246,0.4)", borderRadius: "4px", fontSize: "8px", padding: "0 4px", fontWeight: "bold", flexShrink: 0 }}>
+                                      RFP
+                                    </span>
+                                  )}
+                                </div>
+                                <div style={{ display: "flex", alignItems: "center", gap: "5px", flexShrink: 0 }}>
+                                  {conv.last_message_time && (
+                                    <span style={{ fontSize: "0.62rem", color: "var(--color-text-muted)" }}>
+                                      {new Date(conv.last_message_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                                    </span>
+                                  )}
+                                  {conv.unread_count > 0 && (
+                                    <span
+                                      style={{
+                                        width: "8px",
+                                        height: "8px",
+                                        borderRadius: "50%",
+                                        background: "#ef4444",
+                                        display: "inline-block",
+                                      }}
+                                    />
+                                  )}
+                                </div>
+                              </div>
+                              {conv.is_rfp_chat && conv.rfp_title && (
+                                <p style={{ margin: "1px 0 0", fontSize: "0.64rem", color: "#a78bfa", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontWeight: 600 }}>
+                                  {conv.rfp_title}
+                                </p>
                               )}
+                              <p style={{ margin: "2px 0 0", fontSize: "0.7rem", color: "var(--color-text-secondary)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                {conv.last_message || "No messages yet"}
+                              </p>
                             </div>
-                            <p style={{ margin: "2px 0 0", fontSize: "0.7rem", color: "var(--color-text-secondary)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                              {conv.last_message || "No messages yet"}
-                            </p>
                           </div>
-                        </div>
-                      ))
+                        );
+                      })
                     )}
+                  </div>
+                  <div style={{ borderTop: "1px solid var(--color-card-border)", marginTop: "0.35rem", paddingTop: "0.35rem" }}>
+                    <button
+                      onClick={() => {
+                        setIsMessagesOpen(false);
+                        navigate("/messages");
+                      }}
+                      style={{
+                        width: "100%",
+                        padding: "0.55rem 0.75rem",
+                        borderRadius: "0.5rem",
+                        background: "rgba(59, 130, 246, 0.12)",
+                        border: "1px solid rgba(59, 130, 246, 0.25)",
+                        color: "#60a5fa",
+                        fontSize: "0.75rem",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        transition: "all 0.2s",
+                      }}
+                      onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(59, 130, 246, 0.22)"; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(59, 130, 246, 0.12)"; }}
+                    >
+                      View All Messages ({conversations.length}) →
+                    </button>
                   </div>
                 </motion.div>
               )}

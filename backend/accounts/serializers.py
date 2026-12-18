@@ -765,7 +765,8 @@ class MessageSerializer(serializers.ModelSerializer):
             return True
         if obj.sender.email and ('xanatz' in obj.sender.email.lower() or 'admin' in obj.sender.email.lower()):
             return True
-        if obj.company and not CompanyMember.objects.filter(company=obj.company, user=obj.sender).exists() and obj.company.creator_id != obj.sender.id:
+        # Non-member-of-target-company fallback only applies to non-RFP admin moderation channels
+        if not obj.rfp_id and obj.company and not CompanyMember.objects.filter(company=obj.company, user=obj.sender).exists() and obj.company.creator_id != obj.sender.id:
             return True
         return False
 
@@ -806,6 +807,10 @@ class MessageSerializer(serializers.ModelSerializer):
                 return f"{obj.sender_company.name} {role_map.get(member.access_role, 'Member')}"
             return f"{obj.sender_company.name} Member"
 
+        # In an RFP chat, if sender_company is not set, the user is messaging from their Personal Profile
+        if obj.rfp_id:
+            return "Personal Profile"
+
         if obj.company:
             if obj.company.creator_id == obj.sender.id:
                 return "Company Owner"
@@ -836,6 +841,12 @@ class MessageSerializer(serializers.ModelSerializer):
             return None
         if self.get_is_xanatz_admin(obj):
             return None
+        if obj.rfp_id and not obj.sender_company_id:
+            return None
+        if obj.sender_company:
+            member = CompanyMember.objects.filter(company=obj.sender_company, user=obj.sender).first()
+            if member and member.position:
+                return member.position
         if obj.company:
             member = CompanyMember.objects.filter(company=obj.company, user=obj.sender).first()
             if member and member.position:
