@@ -53,8 +53,8 @@ class SendOTPSerializer(serializers.Serializer):
             )
         except Exception as e:
             print(f"Error sending email: {e}")
-            # In a real app, you might want to handle this differently
-        
+            raise serializers.ValidationError({"error": f"Failed to send OTP email: {str(e)}"})
+
         return otp_instance
 
 class VerifyOTPSerializer(serializers.Serializer):

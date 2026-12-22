@@ -85,8 +85,9 @@ const RegisterWizard = () => {
       const errMsg =
         errData?.email?.[0] ||
         errData?.error ||
+        errData?.detail ||
         errData?.message ||
-        "Failed to send OTP. Email may already exist.";
+        "Failed to send OTP. Please try again.";
       setError(errMsg);
     } finally {
       setLoading(false);
@@ -103,7 +104,8 @@ const RegisterWizard = () => {
       setResendNotice("A new 6-digit code has been sent to your email!");
       setResendCountdown(30);
     } catch (err) {
-      setError(err.response?.data?.error || "Failed to resend code. Please try again.");
+      const errData = err.response?.data;
+      setError(errData?.error || errData?.detail || "Failed to resend code. Please try again.");
     } finally {
       setResendLoading(false);
     }
