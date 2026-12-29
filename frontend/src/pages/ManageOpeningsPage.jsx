@@ -189,17 +189,19 @@ const ManageOpeningsPage = () => {
   const isOwner = permissions.isOwner;
   const hasAccess = permissions.canAccessHR;
 
-  const activeJobsCount = jobs.filter((j) => j.is_active && !j.is_frozen).length;
-  const inactiveJobsCount = jobs.filter((j) => !j.is_active).length;
-  const frozenJobsCount = jobs.filter((j) => j.is_active && j.is_frozen).length;
+  const activeJobsCount = jobs.filter((j) => j.is_active && !j.is_frozen && !j.is_expired).length;
+  const inactiveJobsCount = jobs.filter((j) => !j.is_active && !j.is_expired).length;
+  const frozenJobsCount = jobs.filter((j) => j.is_active && j.is_frozen && !j.is_expired).length;
+  const expiredJobsCount = jobs.filter((j) => j.is_expired).length;
 
   const sub = company?.active_subscription;
   const percentCreditsUsed = sub ? (sub.jobs_used / sub.max_jobs) * 100 : 0;
 
   const filteredJobs = jobs.filter((j) => {
-    if (statusFilter === "active") return j.is_active && !j.is_frozen;
-    if (statusFilter === "inactive") return !j.is_active;
-    if (statusFilter === "frozen") return j.is_active && j.is_frozen;
+    if (statusFilter === "active") return j.is_active && !j.is_frozen && !j.is_expired;
+    if (statusFilter === "inactive") return !j.is_active && !j.is_expired;
+    if (statusFilter === "frozen") return j.is_active && j.is_frozen && !j.is_expired;
+    if (statusFilter === "expired") return j.is_expired;
     return true;
   });
 
@@ -518,6 +520,9 @@ const ManageOpeningsPage = () => {
                           { key: "active", label: "ACTIVE", count: activeJobsCount, color: "#10b981" },
                           { key: "inactive", label: "INACTIVE", count: inactiveJobsCount, color: "var(--color-text-muted)" },
                           { key: "frozen", label: "FROZEN", count: frozenJobsCount, color: "#93c5fd" },
+                          ...(expiredJobsCount > 0
+                            ? [{ key: "expired", label: "EXPIRED", count: expiredJobsCount, color: "#ef4444" }]
+                            : []),
                         ].map((filter) => {
                           const isActive = statusFilter === filter.key;
                           return (
@@ -980,7 +985,13 @@ const StatusSelector = ({ job, onToggle }) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const currentStatus = job.is_frozen ? "frozen" : (job.is_active ? "active" : "inactive");
+  const currentStatus = job.is_expired
+    ? "expired"
+    : job.is_frozen
+    ? "frozen"
+    : job.is_active
+    ? "active"
+    : "inactive";
 
   const statusConfig = {
     active: {
@@ -1003,10 +1014,42 @@ const StatusSelector = ({ job, onToggle }) => {
       bg: "rgba(59,130,246,0.15)",
       border: "rgba(59,130,246,0.3)",
       dotColor: "#3b82f6",
-    }
+    },
+    expired: {
+      label: "EXPIRED",
+      color: "#ef4444",
+      bg: "rgba(239,68,68,0.12)",
+      border: "rgba(239,68,68,0.3)",
+      dotColor: "#ef4444",
+    },
   };
 
+  const selectableStatuses = ["active", "inactive", "frozen"];
   const current = statusConfig[currentStatus];
+
+  if (currentStatus === "expired") {
+    return (
+      <Box
+        display="inline-flex"
+        alignItems="center"
+        h="7"
+        px={3.5}
+        borderRadius="full"
+        fontWeight="bold"
+        fontSize="2xs"
+        letterSpacing="wider"
+        color={current.color}
+        border="1px solid"
+        borderColor={current.border}
+        bg={current.bg}
+        gap={1.5}
+        title="This job has expired. Edit the job to extend its expiry date."
+      >
+        <Box w="6px" h="6px" borderRadius="full" bg={current.dotColor} />
+        {current.label}
+      </Box>
+    );
+  }
 
   return (
     <Box ref={containerRef} position="relative" display="inline-block">
@@ -1054,7 +1097,9 @@ const StatusSelector = ({ job, onToggle }) => {
             boxShadow="0 10px 25px -5px rgba(0,0,0,0.5), 0 8px 10px -6px rgba(0,0,0,0.5)"
             style={{ display: "flex", flexDirection: "column" }}
           >
-            {Object.entries(statusConfig).map(([statusKey, config]) => (
+            {selectableStatuses.map((statusKey) => {
+              const config = statusConfig[statusKey];
+              return (
               <Flex
                 key={statusKey}
                 as="button"
@@ -1077,7 +1122,8 @@ const StatusSelector = ({ job, onToggle }) => {
                 <Box w="5px" h="5px" borderRadius="full" bg={config.dotColor} />
                 {config.label}
               </Flex>
-            ))}
+              );
+            })}
           </MotionBox>
         )}
       </AnimatePresence>

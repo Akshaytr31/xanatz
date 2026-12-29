@@ -951,7 +951,7 @@ class PublicCompanySerializer(serializers.ModelSerializer):
         from django.utils import timezone
         jobs = obj.job_openings.filter(is_active=True, is_flagged=False).filter(
             models.Q(expires_at__isnull=True) | models.Q(expires_at__gt=timezone.now())
-        )
+        ).order_by('-created_at')
         return JobOpeningSerializer(jobs, many=True, context=self.context).data
 
     def get_rfps(self, obj):

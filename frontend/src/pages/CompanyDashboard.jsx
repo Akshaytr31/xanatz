@@ -787,20 +787,31 @@ const CompanyDashboard = () => {
                         <HStack gap={1.5} align="center">
                           <Box w="6px" h="6px" borderRadius="full" bg="green.500" />
                           <Text fontWeight="black" fontSize="xl" lineHeight="1" color="var(--color-text-primary)">
-                            {jobs.filter(j => j.is_active).length}
+                            {jobs.filter(j => j.is_active && !j.is_expired).length}
                           </Text>
                         </HStack>
                         <Text color="var(--color-text-muted)" fontSize="9px" fontWeight="black" letterSpacing="widest">ACTIVE</Text>
                       </VStack>
-                      {jobs.filter(j => !j.is_active).length > 0 && (
+                      {jobs.filter(j => !j.is_active && !j.is_expired).length > 0 && (
                         <VStack align="start" gap={0.5}>
                           <HStack gap={1.5} align="center">
                             <Box w="6px" h="6px" borderRadius="full" bg="var(--color-text-muted)" />
                             <Text fontWeight="black" fontSize="xl" lineHeight="1" color="var(--color-text-muted)">
-                              {jobs.filter(j => !j.is_active).length}
+                              {jobs.filter(j => !j.is_active && !j.is_expired).length}
                             </Text>
                           </HStack>
                           <Text color="var(--color-text-muted)" fontSize="9px" fontWeight="black" letterSpacing="widest">INACTIVE</Text>
+                        </VStack>
+                      )}
+                      {jobs.filter(j => j.is_expired).length > 0 && (
+                        <VStack align="start" gap={0.5}>
+                          <HStack gap={1.5} align="center">
+                            <Box w="6px" h="6px" borderRadius="full" bg="red.400" />
+                            <Text fontWeight="black" fontSize="xl" lineHeight="1" color="red.400">
+                              {jobs.filter(j => j.is_expired).length}
+                            </Text>
+                          </HStack>
+                          <Text color="var(--color-text-muted)" fontSize="9px" fontWeight="black" letterSpacing="widest">EXPIRED</Text>
                         </VStack>
                       )}
                     </HStack>

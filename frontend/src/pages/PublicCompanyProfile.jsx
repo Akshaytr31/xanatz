@@ -826,7 +826,7 @@ const PublicCompanyProfile = () => {
                     key={job.id}
                     style={{
                       padding: "1.5rem", borderRadius: "1.5rem", border: "1px solid rgba(255,255,255,0.05)",
-                      background: "rgba(15,23,42,0.6)", display: "flex", flexDirection: "column", justifyContent: "between",
+                      background: "rgba(15,23,42,0.6)", display: "flex", flexDirection: "column", justifyContent: "space-between",
                       transition: "border-color 0.2s"
                     }}
                   >
@@ -837,6 +837,13 @@ const PublicCompanyProfile = () => {
                           {job.job_type ? job.job_type.replace("_", " ") : "Full-time"}
                         </span>
                       </div>
+                      {job.is_frozen && (
+                        <div style={{ marginBottom: "0.75rem", padding: "0.5rem 0.75rem", borderRadius: "0.5rem", background: "rgba(59,130,246,0.08)", border: "1px solid rgba(59,130,246,0.2)" }}>
+                          <span style={{ fontSize: "0.68rem", color: "rgba(147,197,253,0.95)", fontWeight: 700 }}>
+                            ❄️ Currently frozen but taking applications (Not currently reviewing)
+                          </span>
+                        </div>
+                      )}
                       <p style={{ fontSize: "0.75rem", color: "#9ca3af", fontWeight: 300, marginBottom: "1rem", lineHeight: 1.6, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
                         {job.description}
                       </p>
@@ -851,7 +858,9 @@ const PublicCompanyProfile = () => {
                         )}
                         {job.salary_range && (
                           <div style={{ fontSize: "0.75rem", fontWeight: "bold", color: "#4ade80" }}>
-                            AED {job.salary_range.replace(/[$₹]/g, '')}
+                            {/aed/i.test(job.salary_range)
+                              ? job.salary_range.replace(/[$₹]/g, '')
+                              : `AED ${job.salary_range.replace(/[$₹]/g, '')}`}
                           </div>
                         )}
                       </div>

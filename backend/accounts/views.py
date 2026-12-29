@@ -706,19 +706,27 @@ class JobOpeningViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(company_id=company_id)
             try:
                 if int(company_id) not in managed_company_ids:
-                    queryset = queryset.filter(is_active=True)
+                    queryset = queryset.filter(
+                        is_active=True, is_flagged=False
+                    ).filter(
+                        Q(expires_at__isnull=True) | Q(expires_at__gt=timezone.now())
+                    )
             except (ValueError, TypeError):
-                queryset = queryset.filter(is_active=True)
+                queryset = queryset.filter(
+                    is_active=True, is_flagged=False
+                ).filter(
+                    Q(expires_at__isnull=True) | Q(expires_at__gt=timezone.now())
+                )
         else:
             if self.action in ['retrieve', 'update', 'partial_update', 'destroy']:
-                # Allow access if it's active OR if the job belongs to a managed company
+                # Allow access if it's active & unflagged OR if the job belongs to a managed company
                 queryset = queryset.filter(
-                    Q(is_active=True) | Q(company_id__in=managed_company_ids)
+                    Q(is_active=True, is_flagged=False) | Q(company_id__in=managed_company_ids)
                 )
             else:
-                # Candidate/user dashboard: show active and non-expired jobs
+                # Candidate/user dashboard: show active, unflagged, and non-expired jobs
                 queryset = queryset.filter(
-                    is_active=True
+                    is_active=True, is_flagged=False
                 ).filter(
                     Q(expires_at__isnull=True) | Q(expires_at__gt=timezone.now())
                 )
