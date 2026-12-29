@@ -29,6 +29,8 @@ import {
   Building2,
   User,
   Mail,
+  Phone,
+  Calendar,
   Tags,
   UploadCloud,
   Trash2,
@@ -87,6 +89,8 @@ const ApplyJobPage = () => {
   // Form Fields
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
   const [coverLetter, setCoverLetter] = useState("");
   const [portfolioUrl, setPortfolioUrl] = useState("");
   const [resumeFile, setResumeFile] = useState(null);
@@ -142,6 +146,11 @@ const ApplyJobPage = () => {
 
   const validateEmail = (emailStr) => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailStr);
+  };
+
+  const validatePhone = (phoneStr) => {
+    const digits = (phoneStr || "").replace(/\D/g, "");
+    return digits.length >= 7 && digits.length <= 15;
   };
 
   const handleDrag = (e) => {
@@ -272,6 +281,9 @@ const ApplyJobPage = () => {
             `${userRes.data.first_name || ""} ${userRes.data.last_name || ""}`.trim();
           setFullName(name || userRes.data.email.split("@")[0]);
           setEmail(userRes.data.email);
+          if (userRes.data.phone_number) {
+            setPhoneNumber(userRes.data.phone_number);
+          }
           if (userRes.data.profile && userRes.data.profile.skills) {
             setKeySkills(userRes.data.profile.skills.join(", "));
           }
@@ -303,8 +315,28 @@ const ApplyJobPage = () => {
       setErrorMsg("You have already submitted an application for this job opening.");
       return;
     }
-    if (!fullName || !email) {
+    if (!fullName.trim() || !email.trim()) {
       setErrorMsg("Full name and email are required.");
+      return;
+    }
+    if (!validateEmail(email)) {
+      setErrorMsg("Please enter a valid email address.");
+      return;
+    }
+    if (!phoneNumber.trim() || !validatePhone(phoneNumber)) {
+      setErrorMsg("Please enter a valid mobile number (7 to 15 digits).");
+      return;
+    }
+    if (!dateOfBirth) {
+      setErrorMsg("Date of birth is required.");
+      return;
+    }
+    if (new Date(dateOfBirth) >= new Date(new Date().toISOString().split("T")[0])) {
+      setErrorMsg("Date of birth must be in the past.");
+      return;
+    }
+    if (!resumeFile) {
+      setErrorMsg("Resume / CV is required. Please upload a PDF, DOC, or DOCX file.");
       return;
     }
 
@@ -315,11 +347,13 @@ const ApplyJobPage = () => {
       // Use FormData to support file upload
       const formData = new FormData();
       formData.append("job_opening", id);
-      formData.append("full_name", fullName);
-      formData.append("email", email);
+      formData.append("full_name", fullName.trim());
+      formData.append("email", email.trim());
+      formData.append("phone_number", phoneNumber.trim());
+      formData.append("date_of_birth", dateOfBirth);
       formData.append("cover_letter", coverLetter);
       if (portfolioUrl) formData.append("portfolio_url", portfolioUrl);
-      if (resumeFile) formData.append("resume", resumeFile);
+      formData.append("resume", resumeFile);
       if (keySkills) formData.append("key_skills", keySkills);
 
       await api.post("applications/", formData, {
@@ -334,10 +368,18 @@ const ApplyJobPage = () => {
       }, 3500);
     } catch (err) {
       console.error(err);
-      setErrorMsg(
-        err.response?.data?.detail ||
-          "Failed to submit application. Please check fields.",
-      );
+      const data = err.response?.data;
+      let msg = data?.detail || data?.error;
+      if (!msg && data && typeof data === "object") {
+        const firstKey = Object.keys(data)[0];
+        const firstVal = data[firstKey];
+        if (Array.isArray(firstVal) && firstVal.length > 0) {
+          msg = firstVal[0];
+        } else if (typeof firstVal === "string") {
+          msg = firstVal;
+        }
+      }
+      setErrorMsg(msg || "Failed to submit application. Please check fields.");
     } finally {
       setSubmitting(false);
     }
@@ -1423,6 +1465,88 @@ const ApplyJobPage = () => {
                             </HStack>
                           </Box>
                         </Flex>
+
+                        <Flex direction={{ base: "column", md: "row" }} gap={5}>
+                          {/* Mobile Number */}
+                          <Box flex={1}>
+                            <Text
+                              fontSize="2xs"
+                              fontWeight="black"
+                              color="var(--color-text-muted)"
+                              letterSpacing="wider"
+                              mb={2}
+                            >
+                              MOBILE NUMBER <span style={{ color: accentColor }}>*</span>
+                            </Text>
+                            <HStack
+                              bg="var(--color-input-bg)"
+                              border="1px solid var(--color-card-border)"
+                              px={3.5}
+                              borderRadius="xl"
+                              _focusWithin={{
+                                borderColor: accentColor,
+                                boxShadow: `0 0 0 1px ${accentColor}`,
+                              }}
+                              transition="all 0.2s"
+                            >
+                              <Phone size={14} color="var(--color-text-muted)" />
+                              <Input
+                                type="tel"
+                                placeholder="Enter your mobile number"
+                                variant="unstyled"
+                                color="var(--color-text-primary)"
+                                fontSize="xs"
+                                py={3}
+                                value={phoneNumber}
+                                onChange={(e) => setPhoneNumber(e.target.value)}
+                              />
+                              {validatePhone(phoneNumber) && (
+                                <CheckCircle size={14} color="#48C774" />
+                              )}
+                            </HStack>
+                          </Box>
+
+                          {/* Date of Birth */}
+                          <Box flex={1}>
+                            <Text
+                              fontSize="2xs"
+                              fontWeight="black"
+                              color="var(--color-text-muted)"
+                              letterSpacing="wider"
+                              mb={2}
+                            >
+                              DATE OF BIRTH <span style={{ color: accentColor }}>*</span>
+                            </Text>
+                            <HStack
+                              bg="var(--color-input-bg)"
+                              border="1px solid var(--color-card-border)"
+                              px={3.5}
+                              borderRadius="xl"
+                              _focusWithin={{
+                                borderColor: accentColor,
+                                boxShadow: `0 0 0 1px ${accentColor}`,
+                              }}
+                              transition="all 0.2s"
+                            >
+                              <Calendar size={14} color="var(--color-text-muted)" />
+                              <Input
+                                type="date"
+                                max={new Date().toISOString().split("T")[0]}
+                                variant="unstyled"
+                                color="var(--color-text-primary)"
+                                fontSize="xs"
+                                py={3}
+                                value={dateOfBirth}
+                                onChange={(e) => setDateOfBirth(e.target.value)}
+                              />
+                              {dateOfBirth &&
+                                new Date(dateOfBirth) <
+                                  new Date(new Date().toISOString().split("T")[0]) && (
+                                  <CheckCircle size={14} color="#48C774" />
+                                )}
+                            </HStack>
+                          </Box>
+                        </Flex>
                       </VStack>
 
                       {/* Section 2: Professional Profile */}
@@ -1530,7 +1654,7 @@ const ApplyJobPage = () => {
                             letterSpacing="wider"
                             mb={2.5}
                           >
-                            UPLOAD RESUME (PDF/DOCX)
+                            UPLOAD RESUME / CV (PDF/DOCX) <span style={{ color: accentColor }}>*</span>
                           </Text>
                           <Box
                             position="relative"
@@ -1627,7 +1751,7 @@ const ApplyJobPage = () => {
                                 </Box>
                                 <VStack gap={1}>
                                   <Text color="var(--color-text-primary)" fontSize="xs" fontWeight="bold">
-                                    Drag & drop your resume here, or <span style={{ color: accentColor, textDecoration: "underline" }}>browse</span>
+                                    Drag & drop your resume / CV here, or <span style={{ color: accentColor, textDecoration: "underline" }}>browse</span>
                                   </Text>
                                   <Text color="var(--color-text-muted)" fontSize="3xs" fontWeight="bold">
                                     Supports PDF, DOC, DOCX up to 5MB

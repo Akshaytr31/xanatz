@@ -571,10 +571,39 @@ class JobApplicationSerializer(serializers.ModelSerializer):
         model = JobApplication
         fields = [
             'id', 'job_opening', 'job_title', 'company_name', 'applicant', 'applicant_email',
-            'full_name', 'email', 'cover_letter', 'resume', 'portfolio_url', 'key_skills', 'status',
+            'full_name', 'email', 'phone_number', 'date_of_birth',
+            'cover_letter', 'resume', 'portfolio_url', 'key_skills', 'status',
             'created_at', 'updated_at'
         ]
         read_only_fields = ['applicant']
+        extra_kwargs = {
+            'phone_number': {'required': True, 'allow_blank': False, 'allow_null': False},
+            'date_of_birth': {'required': True, 'allow_null': False},
+            'resume': {'required': True, 'allow_null': False},
+        }
+
+    def validate_phone_number(self, value):
+        import re
+        cleaned = (value or '').strip()
+        if not cleaned:
+            raise serializers.ValidationError("Mobile number is required.")
+        digits = re.sub(r'\D', '', cleaned)
+        if len(digits) < 7 or len(digits) > 15:
+            raise serializers.ValidationError("Please enter a valid mobile number (7 to 15 digits).")
+        return cleaned
+
+    def validate_date_of_birth(self, value):
+        from datetime import date
+        if not value:
+            raise serializers.ValidationError("Date of birth is required.")
+        if value >= date.today():
+            raise serializers.ValidationError("Date of birth must be in the past.")
+        return value
+
+    def validate_resume(self, value):
+        if not value:
+            raise serializers.ValidationError("Resume / CV is required.")
+        return value
 
 
 class RFPSerializer(serializers.ModelSerializer):

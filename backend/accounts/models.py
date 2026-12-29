@@ -362,6 +362,8 @@ class JobApplication(models.Model):
     applicant = models.ForeignKey(User, on_delete=models.CASCADE, related_name='job_applications')
     full_name = models.CharField(max_length=255)
     email = models.EmailField()
+    phone_number = models.CharField(max_length=20, blank=True, null=True)
+    date_of_birth = models.DateField(blank=True, null=True)
     cover_letter = models.TextField(blank=True, null=True)
     resume = models.FileField(upload_to='resumes/', blank=True, null=True)
     portfolio_url = models.URLField(blank=True, null=True)

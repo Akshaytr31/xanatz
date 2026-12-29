@@ -4,7 +4,7 @@ import {
 } from "@chakra-ui/react";
 import {
   ArrowLeft, FileText, Link2, AlertCircle, Building2, CheckCircle,
-  Briefcase, Mail, User, Clock, ChevronDown, ChevronUp, Download
+  Briefcase, Mail, Phone, Calendar, User, Clock, ChevronDown, ChevronUp, Download
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useParams, useNavigate } from "react-router-dom";
@@ -319,9 +319,23 @@ const ManageApplicationsPage = () => {
                                 {STATUS_LABELS[app.status].toUpperCase()}
                               </Badge>
                             </HStack>
-                            <HStack gap={1.5} fontSize="xs" color="var(--color-text-muted)">
-                              <Mail size={12} />
-                              <Text>{app.email}</Text>
+                            <HStack gap={3} flexWrap="wrap" fontSize="xs" color="var(--color-text-muted)">
+                              <HStack gap={1.5}>
+                                <Mail size={12} />
+                                <Text>{app.email}</Text>
+                              </HStack>
+                              {app.phone_number && (
+                                <HStack gap={1.5}>
+                                  <Phone size={12} />
+                                  <Text>{app.phone_number}</Text>
+                                </HStack>
+                              )}
+                              {app.date_of_birth && (
+                                <HStack gap={1.5}>
+                                  <Calendar size={12} />
+                                  <Text>DoB: {formatDate(app.date_of_birth)}</Text>
+                                </HStack>
+                              )}
                             </HStack>
                           </VStack>
                         </HStack>
