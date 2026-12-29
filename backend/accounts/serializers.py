@@ -1174,11 +1174,14 @@ class FeedPostSerializer(serializers.ModelSerializer):
         return None
 
     def get_likes_count(self, obj):
-        return obj.likes.count()
+        return obj.likes.count() + obj.company_likes.count()
 
     def get_has_liked(self, obj):
         request = self.context.get('request')
         if request and request.user.is_authenticated:
+            company_id = request.query_params.get('company_id')
+            if company_id:
+                return obj.company_likes.filter(id=company_id).exists()
             return obj.likes.filter(id=request.user.id).exists()
         return False
 

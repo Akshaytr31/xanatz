@@ -1080,19 +1080,27 @@ const FeedPage = () => {
   const fetchPosts = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await api.get("feed/");
+      const endpoint =
+        accountMode === "company" && activeCompany?.id
+          ? `feed/?company_id=${activeCompany.id}`
+          : "feed/";
+      const res = await api.get(endpoint);
       setPosts(res.data || []);
     } catch (err) {
       console.error("Failed to fetch feeds", err);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [accountMode, activeCompany?.id]);
 
   useEffect(() => {
     let isCancelled = false;
+    const endpoint =
+      accountMode === "company" && activeCompany?.id
+        ? `feed/?company_id=${activeCompany.id}`
+        : "feed/";
     api
-      .get("feed/")
+      .get(endpoint)
       .then((res) => {
         if (!isCancelled) {
           setPosts(res.data || []);
@@ -1109,7 +1117,7 @@ const FeedPage = () => {
     return () => {
       isCancelled = true;
     };
-  }, []);
+  }, [accountMode, activeCompany?.id]);
 
   // Close menus when clicking outside
   useEffect(() => {
@@ -1213,7 +1221,11 @@ const FeedPage = () => {
       newPosts[postIndex] = target;
       setPosts(newPosts);
 
-      const res = await api.post(`feed/${postId}/toggle_like/`);
+      const payload =
+        accountMode === "company" && activeCompany?.id
+          ? { company_id: activeCompany.id }
+          : {};
+      const res = await api.post(`feed/${postId}/toggle_like/`, payload);
       setPosts((prev) =>
         prev.map((p) =>
           p.id === postId

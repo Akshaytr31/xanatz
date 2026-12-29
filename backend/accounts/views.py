@@ -2932,7 +2932,7 @@ class FeedPostViewSet(viewsets.ModelViewSet):
         user = self.request.user
         explore = self.request.query_params.get('explore', 'false').lower() == 'true'
 
-        base_qs = FeedPost.objects.prefetch_related('media_files', 'likes', 'comments')
+        base_qs = FeedPost.objects.prefetch_related('media_files', 'likes', 'company_likes', 'comments')
 
         # Unauthenticated users see all posts
         if not user.is_authenticated or explore:
@@ -3055,33 +3055,65 @@ class FeedPostViewSet(viewsets.ModelViewSet):
     def toggle_like(self, request, pk=None):
         post = self.get_object()
         user = request.user
-        if post.likes.filter(id=user.id).exists():
-            post.likes.remove(user)
-            liked = False
-            action_type = "POST_UNLIKE"
-            action_title = f"Unliked feed post #{post.id} by {post.author.email}"
-        else:
-            post.likes.add(user)
-            liked = True
-            action_type = "POST_LIKE"
-            action_title = f"Liked feed post #{post.id} by {post.author.email}"
+        company_id = request.data.get('company_id') or request.query_params.get('company_id')
 
+        active_company = None
+        if company_id:
+            active_company = Company.objects.filter(
+                Q(creator=user) | Q(members=user) | Q(company_members__user=user),
+                id=company_id
+            ).distinct().first()
+            if not active_company:
+                return Response(
+                    {"error": "You do not have permission to like on behalf of this company."},
+                    status=status.HTTP_403_FORBIDDEN
+                )
+
+        if active_company:
+            if post.company_likes.filter(id=active_company.id).exists():
+                post.company_likes.remove(active_company)
+                liked = False
+                action_type = "POST_UNLIKE"
+                action_title = f"Unliked feed post #{post.id} by {post.author.email} (as {active_company.name})"
+            else:
+                post.company_likes.add(active_company)
+                liked = True
+                action_type = "POST_LIKE"
+                action_title = f"Liked feed post #{post.id} by {post.author.email} (as {active_company.name})"
+        else:
+            if post.likes.filter(id=user.id).exists():
+                post.likes.remove(user)
+                liked = False
+                action_type = "POST_UNLIKE"
+                action_title = f"Unliked feed post #{post.id} by {post.author.email}"
+            else:
+                post.likes.add(user)
+                liked = True
+                action_type = "POST_LIKE"
+                action_title = f"Liked feed post #{post.id} by {post.author.email}"
+
+        total_likes = post.likes.count() + post.company_likes.count()
         content_preview = (post.content or "").strip()[:60]
+        log_details = {
+            "post_id": post.id,
+            "post_author_email": post.author.email,
+            "post_author_id": post.author.id,
+            "content_preview": content_preview,
+            "liked": liked,
+            "total_likes": total_likes,
+        }
+        if active_company:
+            log_details["company_id"] = active_company.id
+            log_details["company_name"] = active_company.name
+
         log_user_activity(
             request=request,
             user=user,
             action_type=action_type,
             action_title=action_title,
-            details={
-                "post_id": post.id,
-                "post_author_email": post.author.email,
-                "post_author_id": post.author.id,
-                "content_preview": content_preview,
-                "liked": liked,
-                "total_likes": post.likes.count()
-            }
+            details=log_details,
         )
-        return Response({'liked': liked, 'likes_count': post.likes.count()})
+        return Response({'liked': liked, 'likes_count': total_likes})
 
 
 class FeedCommentViewSet(viewsets.ModelViewSet):

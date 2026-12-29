@@ -690,6 +690,7 @@ class FeedPost(models.Model):
     content = models.TextField(blank=True, null=True)
     media = models.FileField(upload_to='feed_media/', blank=True, null=True)
     likes = models.ManyToManyField(User, related_name='liked_feed_posts', blank=True)
+    company_likes = models.ManyToManyField(Company, related_name='liked_feed_posts', blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
