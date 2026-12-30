@@ -88,6 +88,8 @@ echo "===== Collecting static files ====="
 echo "===== Restarting Gunicorn ====="
 sudo -n /usr/bin/systemctl restart gunicorn
 
+echo "===== Waiting for Gunicorn startup ====="
+sleep 5
 echo "===== Checking services ====="
 /usr/bin/systemctl is-active gunicorn nginx mysql
 
