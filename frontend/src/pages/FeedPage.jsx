@@ -1987,7 +1987,7 @@ const FeedPage = () => {
                     WebkitTextFillColor: "transparent",
                   }}
                 >
-                  Network Stream & Insights
+                  Network Stream & Insight
                 </h1>
               </div>
 
