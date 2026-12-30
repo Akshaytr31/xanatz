@@ -42,7 +42,15 @@ echo "===== Building frontend ====="
 cd "$PROJECT_DIR/frontend"
 
 npm ci
-npm run build
+
+(
+    umask 022
+    npm run build
+)
+
+echo "===== Setting frontend permissions ====="
+find dist -type d -exec chmod 755 {} \;
+find dist -type f -exec chmod 644 {} \;
 
 echo "===== Checking database migrations ====="
 cd "$PROJECT_DIR/backend"
@@ -72,7 +80,10 @@ if ! python manage.py migrate --check; then
 fi
 
 echo "===== Collecting static files ====="
-python manage.py collectstatic --noinput
+(
+    umask 022
+    python manage.py collectstatic --noinput
+)
 
 echo "===== Restarting Gunicorn ====="
 sudo -n /usr/bin/systemctl restart gunicorn
