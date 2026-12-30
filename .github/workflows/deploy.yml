@@ -6,10 +6,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: xanatz-production
+  cancel-in-progress: false
+
 jobs:
-  connection-test:
+  deploy:
+    name: Deploy Xanatz to AWS
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
 
     steps:
       - name: Configure SSH
@@ -26,15 +31,20 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
-      - name: Test AWS connection
+      - name: Deploy to AWS
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_USERNAME: ${{ secrets.EC2_USERNAME }}
         run: |
-          ssh -i ~/.ssh/xanatz_deploy \
+          ssh -T -i ~/.ssh/xanatz_deploy \
             -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes \
             -o BatchMode=yes \
             -o ConnectTimeout=15 \
-            "$EC2_USERNAME@$EC2_HOST" \
-            'echo "AWS connection successful"; hostname; whoami; cd /var/www/xanatz && git status'
+            -o ServerAliveInterval=30 \
+            -o ServerAliveCountMax=3 \
+            "$EC2_USERNAME@$EC2_HOST" deploy
+
+      - name: Deployment completed
+        run: echo "Xanatz deployment successful"
+
