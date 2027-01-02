@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import api from "../api";
 import FlagConfirmationModal from "../components/FlagConfirmationModal";
+import ShareModal from "../components/ShareModal";
 import { ArrowRight, ShieldAlert, CheckCircle2 } from "lucide-react";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 
@@ -22,6 +23,7 @@ const PublicProfile = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [flagModal, setFlagModal] = useState({
     isOpen: false,
@@ -57,9 +59,7 @@ const PublicProfile = () => {
   }, [publicId]);
 
   const handleShare = () => {
-    navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setIsShareModalOpen(true);
   };
 
   const handleOpenFlagModal = (reviewId) => {
@@ -254,6 +254,16 @@ const PublicProfile = () => {
         status={flagModal.status}
         title="Flag this review?"
         description="Are you sure you want to flag this review as inappropriate? It will be sent to the administrator for moderation."
+      />
+
+      <ShareModal
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        type="profile"
+        title={fullName}
+        company={profile?.headline || ""}
+        summary={profile?.about ? profile.about.substring(0, 140) : ""}
+        url={window.location.href}
       />
     </div>
   );

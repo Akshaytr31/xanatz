@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import api from "../api";
 import { formatDate } from "../utils/dateUtils";
 import FlagConfirmationModal from "../components/FlagConfirmationModal";
+import ShareModal from "../components/ShareModal";
 import CompanyMediaSection from "../components/company/CompanyMediaSection";
 import FollowButton from "../components/FollowButton";
 import { ArrowRight, Globe, MapPin, Users, Calendar, Link2, AtSign, Briefcase, ExternalLink, Share2, Check, Mail, ArrowUpRight, Star, Flag, ShieldAlert, CheckCircle2, HelpCircle, ChevronDown, MessageSquare } from "lucide-react";
@@ -26,6 +27,7 @@ const PublicCompanyProfile = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [reviewTab, setReviewTab] = useState("employee");
   const [expandedFaqId, setExpandedFaqId] = useState(null);
@@ -78,9 +80,7 @@ const PublicCompanyProfile = () => {
   }, [publicId]);
 
   const handleShare = () => {
-    navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setIsShareModalOpen(true);
   };
 
   const handleOpenFlagModal = (reviewId) => {
@@ -1361,6 +1361,16 @@ const PublicCompanyProfile = () => {
         status={flagModal.status}
         title="Flag this review?"
         description="Are you sure you want to flag this review as inappropriate? It will be sent to the administrator for moderation."
+      />
+
+      <ShareModal
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        type="company"
+        title={company?.name || ""}
+        company={INDUSTRY_LABELS[company?.industry] || company?.industry || ""}
+        summary={company?.description ? company.description.substring(0, 140) : (company?.tagline || "")}
+        url={window.location.href}
       />
     </div>
   );

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import {
   Box,
   Flex,
@@ -171,6 +172,18 @@ const ShareModal = ({ isOpen, onClose, title = "", company = "", summary = "", u
       if (summary) msg += `\n📝 *Overview:* ${summary.trim()}...\n`;
       msg += `\nReview project requirements and express interest on Xanatz!\n\n`;
       msg += `🔗 *View RFP Details Here:*\n${targetUrl}`;
+    } else if (type === "company") {
+      msg += `🏢 *Company Profile: ${title || "Xanatz Company"}*\n`;
+      if (company) msg += `🏭 *Industry:* ${company}\n`;
+      if (summary) msg += `\n📝 *About:* ${summary.trim()}\n`;
+      msg += `\nExplore ${title || "this company"} on Xanatz!\n\n`;
+      msg += `🔗 *View Company Profile:*\n${targetUrl}`;
+    } else if (type === "profile") {
+      msg += `👤 *Profile: ${title || "Xanatz Member"}*\n`;
+      if (company) msg += `💼 *Role:* ${company}\n`;
+      if (summary) msg += `\n📝 *About:* ${summary.trim()}\n`;
+      msg += `\nConnect with ${title || "this member"} on Xanatz!\n\n`;
+      msg += `🔗 *View Profile:*\n${targetUrl}`;
     } else {
       msg += `✨ *${title || "Xanatz"}*\n`;
       if (company) msg += `🏢 *Organization:* ${company}\n`;
@@ -250,7 +263,7 @@ const ShareModal = ({ isOpen, onClose, title = "", company = "", summary = "", u
     },
   ];
 
-  return (
+  return createPortal(
     <AnimatePresence>
       <Box
         position="fixed"
@@ -647,7 +660,8 @@ const ShareModal = ({ isOpen, onClose, title = "", company = "", summary = "", u
           </VStack>
         </MotionBox>
       </Box>
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };
 

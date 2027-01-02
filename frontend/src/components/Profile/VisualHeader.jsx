@@ -27,6 +27,7 @@ import AIEnhancedTextarea from "../AIEnhancedTextarea";
 import { MapPin, Phone, Mail, Edit2, Camera, Briefcase, Building, Globe, ShieldCheck, Search, ChevronDown, Plus, Share2 } from "lucide-react";
 import { Country, State, City } from "country-state-city";
 import api, { backendUrl } from "../../api";
+import ShareModal from "../ShareModal";
 
 const MotionBox = motion.create(Box);
 
@@ -34,16 +35,14 @@ const VisualHeader = ({ user, onUpdate }) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   
   const currentExperience = user?.profile?.experiences?.find(exp => exp.current);
 
   const handleShare = () => {
     const publicId = user?.profile?.public_id || user?.id;
     if (!publicId) return;
-    const publicLink = `${window.location.origin}/profile/${publicId}`;
-    navigator.clipboard.writeText(publicLink);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setIsShareModalOpen(true);
   };
 
   const [formData, setFormData] = useState({
@@ -657,6 +656,16 @@ const VisualHeader = ({ user, onUpdate }) => {
           </DialogPositioner>
         </Portal>
       </Dialog>
+
+      <ShareModal
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        type="profile"
+        title={`${user?.first_name || ""} ${user?.last_name || ""}`.trim() || user?.email || "Profile"}
+        company={user?.profile?.headline || ""}
+        summary={user?.profile?.about ? user.profile.about.substring(0, 140) : ""}
+        url={`${window.location.origin}/profile/${user?.profile?.public_id || user?.id || ""}`}
+      />
     </Box>
   );
 };

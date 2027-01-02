@@ -4,6 +4,7 @@ import { Building2, ArrowLeft, Globe, MapPin, Users, Calendar, Link2, AtSign, Se
 import { motion, AnimatePresence } from "framer-motion";
 import { useParams, useNavigate } from "react-router-dom";
 import FlagConfirmationModal from "../components/FlagConfirmationModal";
+import ShareModal from "../components/ShareModal";
 import Navbar from "../components/Navbar";
 import CompanyProfileModal from "../components/company/CompanyProfileModal";
 import CompanyMembersList from "../components/company/CompanyMembersList";
@@ -119,6 +120,7 @@ const CompanyDashboard = () => {
     }
   }, [reviewTab]);
 
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [flagModal, setFlagModal] = useState({
     isOpen: false,
     reviewId: null,
@@ -128,11 +130,7 @@ const CompanyDashboard = () => {
 
   const handleShare = () => {
     if (!company) return;
-    const publicId = company.public_id || company.id;
-    const shareUrl = `${window.location.origin}/company/${publicId}`;
-    navigator.clipboard.writeText(shareUrl);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setIsShareModalOpen(true);
   };
 
   const handleOpenFlagModal = (reviewId) => {
@@ -1593,6 +1591,16 @@ const CompanyDashboard = () => {
           onClose={() => setAdminChatTarget(null)}
         />
       )}
+
+      <ShareModal
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        type="company"
+        title={company?.name || ""}
+        company={INDUSTRY_LABELS[company?.industry] || company?.industry || ""}
+        summary={company?.description ? company.description.substring(0, 140) : (company?.tagline || "")}
+        url={`${window.location.origin}/company/${company?.public_id || company?.id || ""}`}
+      />
 
     </Box>
   );
