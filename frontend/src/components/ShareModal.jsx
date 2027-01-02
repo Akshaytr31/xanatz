@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Box,
   Flex,
@@ -9,6 +9,7 @@ import {
   Heading,
   Input,
   IconButton,
+  Spinner,
 } from "@chakra-ui/react";
 import {
   X,
@@ -16,8 +17,12 @@ import {
   Check,
   Share2,
   Send,
+  Users,
+  Search,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useNavigate } from "react-router-dom";
+import api from "../api";
 
 const WhatsAppIcon = ({ size = 18, color = "currentColor" }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -46,11 +51,108 @@ const FacebookIcon = ({ size = 18, color = "currentColor" }) => (
 const MotionBox = motion.create(Box);
 
 const ShareModal = ({ isOpen, onClose, title = "", company = "", summary = "", url = "", type = "general" }) => {
+  const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
+
+  // In-platform Send to Connections state
+  const isLoggedIn = Boolean(typeof window !== "undefined" && localStorage.getItem("access"));
+  const [connections, setConnections] = useState([]);
+  const [loadingConns, setLoadingConns] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [customNote, setCustomNote] = useState("");
+  const [sending, setSending] = useState(false);
+  const [sendSuccess, setSendSuccess] = useState("");
+  const [sendError, setSendError] = useState("");
+
+  useEffect(() => {
+    if (!isOpen) {
+      setSelectedIds([]);
+      setSearchQuery("");
+      setCustomNote("");
+      setSendSuccess("");
+      setSendError("");
+      return;
+    }
+    if (!isLoggedIn) return;
+
+    let cancelled = false;
+    const loadConnections = async () => {
+      setLoadingConns(true);
+      try {
+        const [connRes, meRes] = await Promise.all([
+          api.get("connections/"),
+          api.get("me/"),
+        ]);
+        if (cancelled) return;
+        const myId = meRes.data?.id;
+        const accepted = (connRes.data || [])
+          .filter((c) => c.status === "accepted")
+          .map((c) => {
+            const isSender = c.sender_id === myId;
+            return {
+              id: isSender ? c.receiver_id : c.sender_id,
+              name: (isSender ? c.receiver_name : c.sender_name) || "Member",
+              avatar: isSender ? c.receiver_avatar : c.sender_avatar,
+            };
+          })
+          .filter((u) => u.id && u.id !== myId);
+        setConnections(accepted);
+      } catch (err) {
+        console.error("Failed to load connections for sharing", err);
+      } finally {
+        if (!cancelled) setLoadingConns(false);
+      }
+    };
+    loadConnections();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, isLoggedIn]);
 
   if (!isOpen) return null;
 
   const targetUrl = url || window.location.href;
+
+  const toggleConnection = (userId) => {
+    setSendSuccess("");
+    setSendError("");
+    setSelectedIds((prev) =>
+      prev.includes(userId) ? prev.filter((id) => id !== userId) : [...prev, userId]
+    );
+  };
+
+  const filteredConnections = connections.filter((c) =>
+    c.name.toLowerCase().includes(searchQuery.trim().toLowerCase())
+  );
+
+  const handleSendToConnections = async () => {
+    if (selectedIds.length === 0) {
+      setSendError("Please select at least one connection.");
+      return;
+    }
+    setSending(true);
+    setSendError("");
+    setSendSuccess("");
+
+    const notePrefix = customNote.trim() ? `${customNote.trim()}\n\n` : "";
+    const messageBody = `${notePrefix}${formattedWhatsAppText.replace(/\*/g, "")}`;
+
+    try {
+      const res = await api.post("messages/share/", {
+        recipient_ids: selectedIds,
+        content: messageBody,
+      });
+      const count = res.data?.sent_count || selectedIds.length;
+      setSendSuccess(`Sent to ${count} connection${count > 1 ? "s" : ""}!`);
+      setSelectedIds([]);
+      setCustomNote("");
+    } catch (err) {
+      setSendError(err.response?.data?.error || "Failed to send to connections.");
+    } finally {
+      setSending(false);
+    }
+  };
   
   // Format rich text message for WhatsApp with double newlines so URLs render as clickable blue links
   const formattedWhatsAppText = (() => {
@@ -179,9 +281,11 @@ const ShareModal = ({ isOpen, onClose, title = "", company = "", summary = "", u
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ duration: 0.25, ease: "easeOut" }}
-          p={{ base: 6, md: 8 }}
+          p={{ base: 4, md: 5 }}
           borderRadius="3xl"
-          maxW="480px"
+          maxW="460px"
+          maxH="90vh"
+          overflowY="auto"
           w="full"
           mx={4}
           border="1px solid var(--color-card-border)"
@@ -194,7 +298,7 @@ const ShareModal = ({ isOpen, onClose, title = "", company = "", summary = "", u
           zIndex={10000}
         >
           {/* Header */}
-          <Flex justify="space-between" align="center" mb={6}>
+          <Flex justify="space-between" align="center" mb={4}>
             <VStack align="start" gap={1}>
               <HStack gap={2}>
                 <Share2 size={18} color="var(--color-accent, #3b82f6)" />
@@ -231,13 +335,206 @@ const ShareModal = ({ isOpen, onClose, title = "", company = "", summary = "", u
             </button>
           </Flex>
 
+          {/* Send to Platform Connections */}
+          {isLoggedIn && (
+            <VStack gap={2} align="stretch" mb={4} pb={4} borderBottom="1px solid var(--color-card-border)">
+              <Flex justify="space-between" align="center">
+                <HStack gap={2}>
+                  <Users size={14} color="var(--color-accent, #3b82f6)" />
+                  <Text fontSize="2xs" fontWeight="bold" color="var(--color-text-muted, #9ca3af)" letterSpacing="wider">
+                    SEND TO CONNECTIONS
+                  </Text>
+                </HStack>
+                {selectedIds.length > 0 && (
+                  <Text fontSize="2xs" fontWeight="bold" color="#60a5fa">
+                    {selectedIds.length} selected
+                  </Text>
+                )}
+              </Flex>
+
+              {loadingConns ? (
+                <Flex justify="center" py={4}>
+                  <Spinner size="sm" color="var(--color-accent, #3b82f6)" />
+                </Flex>
+              ) : connections.length === 0 ? (
+                <Flex
+                  align="center"
+                  justify="space-between"
+                  p={3}
+                  borderRadius="xl"
+                  bg="rgba(255,255,255,0.03)"
+                  border="1px solid var(--color-card-border)"
+                >
+                  <Text fontSize="xs" color="var(--color-text-muted, #9ca3af)">
+                    No connected members yet.
+                  </Text>
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    borderColor="var(--color-card-border)"
+                    color="#60a5fa"
+                    onClick={() => {
+                      onClose();
+                      navigate("/connections");
+                    }}
+                  >
+                    Find Connections
+                  </Button>
+                </Flex>
+              ) : (
+                <VStack gap={2} align="stretch">
+                  <HStack
+                    bg="rgba(255,255,255,0.03)"
+                    border="1px solid var(--color-card-border)"
+                    borderRadius="xl"
+                    px={3}
+                    h="32px"
+                  >
+                    <Search size={13} color="#9ca3af" />
+                    <Input
+                      placeholder="Search your connections..."
+                      variant="unstyled"
+                      fontSize="xs"
+                      color="white"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                  </HStack>
+
+                  <VStack
+                    gap={1}
+                    align="stretch"
+                    maxH="110px"
+                    overflowY="auto"
+                    pr={1}
+                  >
+                    {filteredConnections.length === 0 ? (
+                      <Text fontSize="xs" color="var(--color-text-muted, #9ca3af)" textAlign="center" py={2}>
+                        No matching connections found.
+                      </Text>
+                    ) : (
+                      filteredConnections.map((conn) => {
+                        const isSelected = selectedIds.includes(conn.id);
+                        return (
+                          <Flex
+                            key={conn.id}
+                            as="button"
+                            type="button"
+                            onClick={() => toggleConnection(conn.id)}
+                            align="center"
+                            justify="space-between"
+                            px={3}
+                            py={1.5}
+                            borderRadius="xl"
+                            border="1px solid"
+                            borderColor={isSelected ? "rgba(59, 130, 246, 0.5)" : "rgba(255,255,255,0.06)"}
+                            bg={isSelected ? "rgba(59, 130, 246, 0.14)" : "rgba(255,255,255,0.02)"}
+                            _hover={{ bg: isSelected ? "rgba(59, 130, 246, 0.2)" : "rgba(255,255,255,0.06)" }}
+                            transition="all 0.15s"
+                            cursor="pointer"
+                          >
+                            <HStack gap={2.5} minW={0}>
+                              {conn.avatar ? (
+                                <img
+                                  src={conn.avatar}
+                                  alt={conn.name}
+                                  style={{ width: "28px", height: "28px", borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
+                                />
+                              ) : (
+                                <Flex
+                                  w="28px"
+                                  h="28px"
+                                  borderRadius="full"
+                                  align="center"
+                                  justify="center"
+                                  fontSize="11px"
+                                  fontWeight="bold"
+                                  color="white"
+                                  bg="linear-gradient(135deg, #3b82f6, #8b5cf6)"
+                                  flexShrink={0}
+                                >
+                                  {conn.name.slice(0, 2).toUpperCase()}
+                                </Flex>
+                              )}
+                              <Text fontSize="xs" fontWeight="bold" color="white" noOfLines={1}>
+                                {conn.name}
+                              </Text>
+                            </HStack>
+
+                            <Flex
+                              w="18px"
+                              h="18px"
+                              borderRadius="md"
+                              align="center"
+                              justify="center"
+                              border="1px solid"
+                              borderColor={isSelected ? "#3b82f6" : "rgba(255,255,255,0.25)"}
+                              bg={isSelected ? "#3b82f6" : "transparent"}
+                              flexShrink={0}
+                            >
+                              {isSelected && <Check size={12} color="white" />}
+                            </Flex>
+                          </Flex>
+                        );
+                      })
+                    )}
+                  </VStack>
+
+                  <Input
+                    placeholder="Add a personal note (optional)..."
+                    fontSize="xs"
+                    color="white"
+                    bg="rgba(255,255,255,0.03)"
+                    border="1px solid var(--color-card-border)"
+                    borderRadius="xl"
+                    h="34px"
+                    px={3}
+                    value={customNote}
+                    onChange={(e) => setCustomNote(e.target.value)}
+                  />
+
+                  {sendError && (
+                    <Text fontSize="xs" color="#f87171" fontWeight="bold">
+                      {sendError}
+                    </Text>
+                  )}
+                  {sendSuccess && (
+                    <Text fontSize="xs" color="#48C774" fontWeight="bold">
+                      {sendSuccess}
+                    </Text>
+                  )}
+
+                  <Button
+                    onClick={handleSendToConnections}
+                    isLoading={sending}
+                    disabled={selectedIds.length === 0 || sending}
+                    h="36px"
+                    borderRadius="xl"
+                    fontSize="xs"
+                    fontWeight="bold"
+                    color="white"
+                    bg="var(--color-accent, #3b82f6)"
+                    _hover={{ opacity: 0.9 }}
+                    opacity={selectedIds.length === 0 ? 0.5 : 1}
+                    cursor={selectedIds.length === 0 ? "not-allowed" : "pointer"}
+                  >
+                    <Send size={14} style={{ marginRight: "6px" }} />
+                    {selectedIds.length > 0
+                      ? `Send to ${selectedIds.length} Connection${selectedIds.length > 1 ? "s" : ""}`
+                      : "Select Connections to Send"}
+                  </Button>
+                </VStack>
+              )}
+            </VStack>
+          )}
+
           {/* Social Platforms Grid */}
-          <VStack gap={4} align="stretch" mb={6}>
+          <VStack gap={2.5} align="stretch" mb={4}>
             <Text fontSize="2xs" fontWeight="bold" color="var(--color-text-muted, #9ca3af)" letterSpacing="wider">
-              SHARE VIA
+              SHARE VIA / POST EXTERNALLY
             </Text>
 
-            <Flex gap={3} wrap="wrap">
+            <Flex gap={2.5} wrap="wrap">
               {socialPlatforms.map((platform) => {
                 const IconComp = platform.icon;
                 return (
@@ -246,7 +543,7 @@ const ShareModal = ({ isOpen, onClose, title = "", company = "", summary = "", u
                     onClick={platform.onClick}
                     flex="1"
                     minW="100px"
-                    h="44px"
+                    h="38px"
                     borderRadius="xl"
                     variant="unstyled"
                     style={{
@@ -278,7 +575,7 @@ const ShareModal = ({ isOpen, onClose, title = "", company = "", summary = "", u
               <Button
                 onClick={handleNativeShare}
                 w="full"
-                h="40px"
+                h="36px"
                 borderRadius="xl"
                 variant="outline"
                 borderColor="var(--color-card-border)"
@@ -308,14 +605,14 @@ const ShareModal = ({ isOpen, onClose, title = "", company = "", summary = "", u
                 bg="rgba(255,255,255,0.03)"
                 border="1px solid var(--color-card-border)"
                 borderRadius="xl"
-                h="44px"
+                h="38px"
                 px={3}
                 style={{ textOverflow: "ellipsis" }}
               />
 
               <Button
                 onClick={handleCopyLink}
-                h="44px"
+                h="38px"
                 px={5}
                 borderRadius="xl"
                 fontWeight="bold"

@@ -828,7 +828,25 @@ const MessagesPage = () => {
                             </div>
 
                             <p style={{ margin: 0, fontSize: "0.85rem", lineHeight: "1.5", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
-                              {msg.content}
+                              {String(msg.content || "").split(/(https?:\/\/[^\s]+)/g).map((part, i) =>
+                                /^https?:\/\/[^\s]+$/.test(part) ? (
+                                  <a
+                                    key={i}
+                                    href={part}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    style={{
+                                      color: isMe ? "#dbeafe" : "#60a5fa",
+                                      textDecoration: "underline",
+                                      fontWeight: 600,
+                                    }}
+                                  >
+                                    {part}
+                                  </a>
+                                ) : (
+                                  part
+                                )
+                              )}
                             </p>
                             {timeStr && (
                               <span

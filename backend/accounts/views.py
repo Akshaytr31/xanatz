@@ -1306,6 +1306,74 @@ class MessageViewSet(viewsets.ModelViewSet):
                     target_url=notification_url
                 )
 
+    @action(detail=False, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    def share(self, request):
+        user = request.user
+        raw_ids = request.data.get('recipient_ids') or []
+        content = (request.data.get('content') or '').strip()
+
+        if not isinstance(raw_ids, list) or len(raw_ids) == 0:
+            return Response(
+                {"error": "Please select at least one connection."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        if len(raw_ids) > 20:
+            return Response(
+                {"error": "You can share with up to 20 connections at a time."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        if not content:
+            return Response(
+                {"error": "Message content is required."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            requested_ids = {int(rid) for rid in raw_ids}
+        except (ValueError, TypeError):
+            return Response(
+                {"error": "Invalid recipient IDs."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        accepted_conns = Connection.objects.filter(
+            status='accepted'
+        ).filter(
+            Q(sender=user) | Q(receiver=user)
+        )
+        connected_user_ids = {
+            c.receiver_id if c.sender_id == user.id else c.sender_id
+            for c in accepted_conns
+        }
+        valid_ids = [rid for rid in requested_ids if rid in connected_user_ids]
+        if not valid_ids:
+            return Response(
+                {"error": "No valid accepted connections selected."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        sender_name = f"{user.first_name} {user.last_name}".strip() or user.email
+        recipients = User.objects.filter(id__in=valid_ids)
+        sent_ids = []
+        for recipient in recipients:
+            Message.objects.create(
+                sender=user,
+                recipient=recipient,
+                content=content,
+            )
+            Notification.objects.create(
+                recipient=recipient,
+                sender=user,
+                message=f"{sender_name} shared a post with you: '{content[:45]}'",
+                target_url="/messages",
+            )
+            sent_ids.append(recipient.id)
+
+        return Response(
+            {"sent_count": len(sent_ids), "recipient_ids": sent_ids},
+            status=status.HTTP_201_CREATED
+        )
+
     @action(detail=False, methods=['get'])
     def conversations(self, request):
         user = request.user
